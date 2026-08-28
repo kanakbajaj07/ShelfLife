@@ -1,0 +1,1 @@
+import { Request, Response } from 'express'; import wasteController from './src/controllers/waste.controller'; const req = { body: {} } as Request; const res = { status: (code: number) = json: (data: any) =, data) }) } as unknown as Response; wasteController.createWasteRecord(req, res, (err: any) = called with error:', err));  
