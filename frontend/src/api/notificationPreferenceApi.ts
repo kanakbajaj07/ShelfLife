@@ -1,6 +1,7 @@
 import apiClient from "./apiClient";
 
 export interface NotificationPreferences {
+    push_enabled: boolean;
     low_stock_alerts: boolean;
     out_of_stock_alerts: boolean;
     expiry_alerts: boolean;

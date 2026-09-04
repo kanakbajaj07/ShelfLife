@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 
 import { createSale } from "../api/salesApi";
 import { getAllProducts } from "../api/productApi";
+import { useTranslation } from "react-i18next";
 
 interface SaleItem {
     product_id: string;
@@ -13,6 +14,7 @@ interface SaleItem {
 }
 
 function CreateSale() {
+    const { t } = useTranslation();
 
     const { dbUser } = useAuth();
     const navigate = useNavigate();
@@ -333,7 +335,7 @@ function CreateSale() {
             <div className="p-6">
 
                 <p>
-                    Loading products...
+                    {t("sales.loadingProducts", "Loading products...")}
                 </p>
 
             </div>
@@ -351,11 +353,11 @@ function CreateSale() {
             <div>
 
                 <h1 className="text-3xl font-bold">
-                    Create Sale
+                    {t("sales.createSale", "Create Sale")}
                 </h1>
 
                 <p className="text-gray-500 mt-1">
-                    Create a new sale transaction
+                    {t("sales.createSaleDesc", "Create a new sale transaction")}
                 </p>
 
             </div>
@@ -366,7 +368,7 @@ function CreateSale() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-6">
-                    Sale Information
+                    {t("sales.saleInformation", "Sale Information")}
                 </h2>
 
 
@@ -377,7 +379,7 @@ function CreateSale() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Sale Number *
+                            {t("sales.saleNumberReq", "Sale Number *")}
                         </label>
 
                         <input
@@ -400,7 +402,7 @@ function CreateSale() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Sale Date *
+                            {t("sales.saleDateReq", "Sale Date *")}
                         </label>
 
                         <input
@@ -422,7 +424,7 @@ function CreateSale() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Payment Method
+                            {t("sales.paymentMethod", "Payment Method")}
                         </label>
 
                         <select
@@ -436,19 +438,19 @@ function CreateSale() {
                         >
 
                             <option value="CASH">
-                                Cash
+                                {t("sales.cash", "Cash")}
                             </option>
 
                             <option value="UPI">
-                                UPI
+                                {t("sales.upi", "UPI")}
                             </option>
 
                             <option value="CARD">
-                                Card
+                                {t("sales.card", "Card")}
                             </option>
 
                             <option value="OTHER">
-                                Other
+                                {t("sales.other", "Other")}
                             </option>
 
                         </select>
@@ -461,7 +463,7 @@ function CreateSale() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Notes
+                            {t("sales.notes", "Notes")}
                         </label>
 
                         <input
@@ -472,7 +474,7 @@ function CreateSale() {
                                     e.target.value
                                 )
                             }
-                            placeholder="Optional notes"
+                            placeholder={t("sales.optionalNotes", "Optional notes")}
                             className="w-full border rounded-lg px-3 py-2"
                         />
 
@@ -490,7 +492,7 @@ function CreateSale() {
                 <div className="flex items-center justify-between mb-6">
 
                     <h2 className="text-xl font-semibold">
-                        Sale Items
+                        {t("sales.saleItems", "Sale Items")}
                     </h2>
 
                     <button
@@ -498,7 +500,7 @@ function CreateSale() {
                         onClick={addItem}
                         className="px-3 py-2 border rounded-lg hover:bg-gray-50"
                     >
-                        + Add Product
+                        {t("sales.addProduct", "+ Add Product")}
                     </button>
 
                 </div>
@@ -520,7 +522,7 @@ function CreateSale() {
                                 <div>
 
                                     <label className="block text-sm font-medium mb-1">
-                                        Product *
+                                        {t("sales.productReq", "Product *")}
                                     </label>
 
                                     <select
@@ -538,7 +540,7 @@ function CreateSale() {
                                     >
 
                                         <option value="">
-                                            Select Product
+                                            {t("sales.selectProduct", "Select Product")}
                                         </option>
 
                                         {products.map(
@@ -570,7 +572,7 @@ function CreateSale() {
                                 <div>
 
                                     <label className="block text-sm font-medium mb-1">
-                                        Quantity *
+                                        {t("sales.quantityReq", "Quantity *")}
                                     </label>
 
                                     <input
@@ -599,7 +601,7 @@ function CreateSale() {
                                 <div>
 
                                     <label className="block text-sm font-medium mb-1">
-                                        Selling Price *
+                                        {t("sales.sellingPriceReq", "Selling Price *")}
                                     </label>
 
                                     <input
@@ -629,7 +631,7 @@ function CreateSale() {
                                 <div>
 
                                     <label className="block text-sm font-medium mb-1">
-                                        Discount %
+                                        {t("sales.discountPercent", "Discount %")}
                                     </label>
 
                                     <input
@@ -659,7 +661,7 @@ function CreateSale() {
                                 <div>
 
                                     <label className="block text-sm font-medium mb-1">
-                                        Total
+                                        {t("sales.total", "Total")}
                                     </label>
 
                                     <div className="flex items-center justify-between">
@@ -683,7 +685,7 @@ function CreateSale() {
                                                 }
                                                 className="text-red-600 text-sm hover:underline"
                                             >
-                                                Remove
+                                                {t("sales.remove", "Remove")}
                                             </button>
 
                                         )}
@@ -708,7 +710,7 @@ function CreateSale() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-5">
-                    Payment Summary
+                    {t("sales.paymentSummary", "Payment Summary")}
                 </h2>
 
 
@@ -719,7 +721,7 @@ function CreateSale() {
                     <div className="flex justify-between">
 
                         <span className="text-gray-600">
-                            Subtotal
+                            {t("sales.subtotal", "Subtotal")}
                         </span>
 
                         <span>
@@ -734,7 +736,7 @@ function CreateSale() {
                     <div className="flex justify-between items-center">
 
                         <span className="text-gray-600">
-                            Discount
+                            {t("sales.discount", "Discount")}
                         </span>
 
                         <input
@@ -759,7 +761,7 @@ function CreateSale() {
                     <div className="flex justify-between items-center">
 
                         <span className="text-gray-600">
-                            Tax
+                            {t("sales.tax", "Tax")}
                         </span>
 
                         <input
@@ -782,7 +784,7 @@ function CreateSale() {
                     <div className="border-t pt-3 flex justify-between text-xl font-bold">
 
                         <span>
-                            Total
+                            {t("sales.total", "Total")}
                         </span>
 
                         <span>
@@ -807,7 +809,7 @@ function CreateSale() {
                     }
                     className="px-6 py-2 border rounded-lg hover:bg-gray-50"
                 >
-                    Cancel
+                    {t("sales.cancel", "Cancel")}
                 </button>
 
 
@@ -819,8 +821,8 @@ function CreateSale() {
                 >
 
                     {submitting
-                        ? "Creating..."
-                        : "Create Sale"}
+                        ? t("sales.creating", "Creating...")
+                        : t("sales.createSale", "Create Sale")}
 
                 </button>
 

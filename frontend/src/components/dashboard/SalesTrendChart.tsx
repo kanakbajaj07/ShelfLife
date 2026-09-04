@@ -7,6 +7,7 @@ import {
     Tooltip,
     ResponsiveContainer
 } from "recharts";
+import { useTranslation } from "react-i18next";
 
 interface SalesTrendChartProps {
     data: {
@@ -18,6 +19,8 @@ interface SalesTrendChartProps {
 function SalesTrendChart({
     data
 }: SalesTrendChartProps) {
+    const { t } = useTranslation();
+
 
     const formattedData = data.map((item) => ({
         ...item,
@@ -33,25 +36,19 @@ function SalesTrendChart({
         <div className="bg-white border rounded-xl p-5">
 
             <div className="mb-5">
-
                 <h2 className="text-lg font-semibold">
-                    Sales Trend
+                    {t("dashboard.salesTrendTitle")}
                 </h2>
-
                 <p className="text-sm text-gray-500">
-                    Revenue generated over time
+                    {t("dashboard.revenueGenerated")}
                 </p>
-
             </div>
 
             <div className="h-80">
-
                 {formattedData.length === 0 ? (
-
                     <div className="h-full flex items-center justify-center text-gray-500">
-                        No sales data available
+                        {t("dashboard.noSalesData")}
                     </div>
-
                 ) : (
 
                     <ResponsiveContainer

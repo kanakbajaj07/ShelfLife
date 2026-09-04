@@ -4,10 +4,12 @@ import { notificationApi } from "../../api/notificationApi";
 import type { AppNotification } from "../../types/notification";
 import { getNotificationRoute, getRelativeTime, getPriorityIcon } from "../../utils/notificationUtils";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function Navbar() {
     const { user, dbUser, logout } = useAuth();
     const navigate = useNavigate();
+    const { i18n } = useTranslation();
     
     const [unreadCount, setUnreadCount] = useState(0);
     const [notifications, setNotifications] = useState<AppNotification[]>([]);
@@ -88,21 +90,57 @@ function Navbar() {
             await notificationApi.markAllAsRead();
             setUnreadCount(0);
             setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+            
+            // Dispatch custom event to sync other components
+            window.dispatchEvent(new Event("notificationsMarkedAsRead"));
         } catch (err) {
             console.error("Failed to mark all as read", err);
         }
     };
 
+    // Listen for custom event from other components
+    useEffect(() => {
+        const handleMarkedAsRead = () => {
+            setUnreadCount(0);
+            setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+        };
+
+        window.addEventListener("notificationsMarkedAsRead", handleMarkedAsRead);
+        return () => window.removeEventListener("notificationsMarkedAsRead", handleMarkedAsRead);
+    }, []);
+
     return (
         <header className="h-16 border-b bg-white flex items-center justify-between px-6 relative z-50">
             <div>
-                <h2 className="text-xl font-semibold cursor-pointer" onClick={() => navigate("/dashboard")}>
-                    ShelfLife
-                </h2>
+                <img 
+                    src="/logo.png" 
+                    alt="ShelfLife" 
+                    className="h-10 md:h-12 w-auto object-contain cursor-pointer" 
+                    onClick={() => navigate("/dashboard")} 
+                />
             </div>
 
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-4 sm:gap-6">
                 
+                {/* Language Selector */}
+                <select
+                    value={i18n.language}
+                    onChange={(e) => i18n.changeLanguage(e.target.value)}
+                    className="bg-white border border-gray-300 text-gray-700 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500 block py-1.5 px-2 focus:outline-none cursor-pointer"
+                >
+                    <option value="en">English</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="bn">বাংলা (Bengali)</option>
+                    <option value="te">తెలుగు (Telugu)</option>
+                    <option value="mr">मराठी (Marathi)</option>
+                    <option value="ta">தமிழ் (Tamil)</option>
+                    <option value="gu">ગુજરાતી (Gujarati)</option>
+                    <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                    <option value="ml">മലയാളം (Malayalam)</option>
+                    <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="fr">Français (French)</option>
+                </select>
+
                 {/* Notification Bell */}
                 <div className="relative" ref={dropdownRef}>
                     <button 

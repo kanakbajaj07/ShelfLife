@@ -1,8 +1,23 @@
 import { describe, it, expect } from '@jest/globals';
 import request from 'supertest';
+
+// Mock the auth middleware before importing app to prevent loading firebase-admin/jose
+jest.mock('../middlewares/auth.middleware', () => {
+    return {
+        authenticate: (req: any, res: any, next: any) => next(),
+        verifyFirebaseToken: (req: any, res: any, next: any) => next(),
+        authorize: (allowedRoles: string[]) => (req: any, res: any, next: any) => next()
+    };
+});
+
 import app from '../app';
+import pool from '../database/connection';
 
 describe('API Health Check', () => {
+
+  afterAll(async () => {
+    await pool.end();
+  });
   it('should return 200 on GET /api/health', async () => {
     const res = await request(app).get('/api/health');
     expect(res.statusCode).toEqual(200);

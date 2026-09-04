@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getSaleById } from "../api/salesApi";
+import { useTranslation } from "react-i18next";
 
 function SaleDetails() {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -35,7 +37,7 @@ function SaleDetails() {
     if (loading) {
         return (
             <div className="p-6">
-                <p>Loading sale details...</p>
+                <p>{t("sales.loadingDetails", "Loading sale details...")}</p>
             </div>
         );
     }
@@ -44,14 +46,14 @@ function SaleDetails() {
         return (
             <div className="p-6">
                 <p className="text-red-500">
-                    Sale not found.
+                    {t("sales.notFound", "Sale not found.")}
                 </p>
 
                 <button
                     onClick={() => navigate("/sales")}
                     className="mt-4 px-4 py-2 bg-black text-white rounded-lg"
                 >
-                    Back to Sales
+                    {t("sales.backToSales", "Back to Sales")}
                 </button>
             </div>
         );
@@ -66,11 +68,11 @@ function SaleDetails() {
 
                 <div>
                     <h1 className="text-3xl font-bold">
-                        Sale Details
+                        {t("sales.saleDetails", "Sale Details")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        View complete sale information
+                        {t("sales.detailsDesc", "View complete sale information")}
                     </p>
                 </div>
 
@@ -78,7 +80,7 @@ function SaleDetails() {
                     onClick={() => navigate("/sales")}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-100"
                 >
-                    ← Back to Sales
+                    &larr; {t("sales.backToSales", "Back to Sales")}
                 </button>
 
             </div>
@@ -89,14 +91,14 @@ function SaleDetails() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-5">
-                    Sale Information
+                    {t("sales.saleInformation", "Sale Information")}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Sale Number
+                            {t("sales.saleNumber", "Sale Number")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -107,7 +109,7 @@ function SaleDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Sale Date
+                            {t("sales.saleDate", "Sale Date")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -120,29 +122,29 @@ function SaleDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Payment Method
+                            {t("sales.paymentMethod", "Payment Method")}
                         </p>
 
-                        <p className="font-semibold mt-1">
-                            {sale.payment_method || "Not specified"}
+                        <p className="font-medium text-gray-900">
+                            {sale.payment_method ? (t(`sales.payment_${sale.payment_method.toLowerCase()}`, sale.payment_method) as string) : (t("sales.notSpecified", "Not specified") as string)}
                         </p>
                     </div>
 
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Status
+                            {t("sales.status", "Status")}
                         </p>
 
                         <span className="inline-block mt-1 px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full">
-                            {sale.status}
+                            {t(`sales.status_${sale.status.toLowerCase()}`, sale.status) as string}
                         </span>
                     </div>
 
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Created At
+                            {t("sales.createdAt", "Created At")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -157,11 +159,11 @@ function SaleDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Notes
+                            {t("sales.notes", "Notes")}
                         </p>
 
                         <p className="font-semibold mt-1">
-                            {sale.notes || "No notes"}
+                            {sale.notes || t("sales.noNotes", "No notes")}
                         </p>
                     </div>
 
@@ -177,7 +179,7 @@ function SaleDetails() {
                 <div className="p-6 border-b">
 
                     <h2 className="text-xl font-semibold">
-                        Sale Items
+                        {t("sales.saleItems", "Sale Items")}
                     </h2>
 
                 </div>
@@ -190,23 +192,23 @@ function SaleDetails() {
                         <tr className="bg-gray-100 border-b">
 
                             <th className="text-left p-4">
-                                Product
+                                {t("sales.product", "Product")}
                             </th>
 
                             <th className="text-left p-4">
-                                Quantity
+                                {t("sales.quantity", "Quantity")}
                             </th>
 
                             <th className="text-left p-4">
-                                Unit Price
+                                {t("sales.unitPrice", "Unit Price")}
                             </th>
 
                             <th className="text-left p-4">
-                                Discount
+                                {t("sales.discount", "Discount")}
                             </th>
 
                             <th className="text-left p-4">
-                                Total
+                                {t("sales.total", "Total")}
                             </th>
 
                         </tr>
@@ -272,7 +274,7 @@ function SaleDetails() {
                                     colSpan={5}
                                     className="p-6 text-center text-gray-500"
                                 >
-                                    No sale items found.
+                                    {t("sales.noItems", "No sale items found.")}
                                 </td>
 
                             </tr>
@@ -295,7 +297,7 @@ function SaleDetails() {
                     <div className="flex justify-between">
 
                         <span className="text-gray-600">
-                            Subtotal
+                            {t("sales.subtotal", "Subtotal")}
                         </span>
 
                         <span>
@@ -311,7 +313,7 @@ function SaleDetails() {
                     <div className="flex justify-between">
 
                         <span className="text-gray-600">
-                            Discount
+                            {t("sales.discount", "Discount")}
                         </span>
 
                         <span>
@@ -327,7 +329,7 @@ function SaleDetails() {
                     <div className="flex justify-between">
 
                         <span className="text-gray-600">
-                            Tax
+                            {t("sales.tax", "Tax")}
                         </span>
 
                         <span>
@@ -343,7 +345,7 @@ function SaleDetails() {
                     <div className="border-t pt-3 flex justify-between text-xl font-bold">
 
                         <span>
-                            Total
+                            {t("sales.total", "Total")}
                         </span>
 
                         <span>

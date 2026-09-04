@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getAllWasteRecords } from "../api/wasteApi";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 function Waste() {
+    const { t } = useTranslation();
 
     const { dbUser } = useAuth();
     const navigate = useNavigate();
@@ -50,11 +52,11 @@ function Waste() {
 
                 <div>
                     <h1 className="text-3xl font-bold">
-                        Waste Management
+                        {t("waste.title", "Waste Management")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        Track and manage wasted inventory
+                        {t("waste.description", "Track and manage wasted inventory")}
                     </p>
                 </div>
 
@@ -62,7 +64,7 @@ function Waste() {
                     onClick={() => navigate("/waste/new")}
                     className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                 >
-                    + Add Waste
+                    {t("waste.addWasteBtn", "+ Add Waste")}
                 </button>
 
             </div>
@@ -73,13 +75,13 @@ function Waste() {
 
                     <tr className="bg-gray-200">
 
-                        <th className="p-3">Reason</th>
+                        <th className="p-3">{t("waste.reason", "Reason")}</th>
 
-                        <th className="p-3">Quantity</th>
+                        <th className="p-3">{t("waste.quantity", "Quantity")}</th>
 
-                        <th className="p-3">Cost Loss</th>
+                        <th className="p-3">{t("waste.costLoss", "Cost Loss")}</th>
 
-                        <th className="p-3">Disposed At</th>
+                        <th className="p-3">{t("waste.disposedAt", "Disposed At")}</th>
 
                     </tr>
 

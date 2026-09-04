@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { getInventoryBatchById } from "../api/inventoryApi";
 import { getStockMovementsByBatch } from "../api/stockMovementApi";
+import { useTranslation } from "react-i18next";
 
 function InventoryDetails() {
+    const { t } = useTranslation();
     const { id } = useParams();
     const navigate = useNavigate();
 
@@ -54,7 +56,7 @@ function InventoryDetails() {
     if (loading) {
         return (
             <div className="p-6">
-                <p>Loading inventory details...</p>
+                <p>{t("inventory.loadingDetails", "Loading inventory details...")}</p>
             </div>
         );
     }
@@ -65,14 +67,14 @@ function InventoryDetails() {
             <div className="p-6 space-y-4">
 
                 <p className="text-red-500">
-                    Inventory batch not found.
+                    {t("inventory.notFound", "Inventory batch not found.")}
                 </p>
 
                 <button
                     onClick={() => navigate("/inventory")}
                     className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                 >
-                    ← Back to Inventory
+                    &larr; {t("inventory.backToInventory", "Back to Inventory")}
                 </button>
 
             </div>
@@ -88,11 +90,11 @@ function InventoryDetails() {
 
                 <div>
                     <h1 className="text-3xl font-bold">
-                        Inventory Details
+                        {t("inventory.inventoryDetails", "Inventory Details")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        View complete information about this inventory batch
+                        {t("inventory.detailsDescription", "View complete information about this inventory batch")}
                     </p>
                 </div>
 
@@ -100,7 +102,7 @@ function InventoryDetails() {
                     onClick={() => navigate("/inventory")}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-100"
                 >
-                    ← Back to Inventory
+                    &larr; {t("inventory.backToInventory", "Back to Inventory")}
                 </button>
 
             </div>
@@ -111,7 +113,7 @@ function InventoryDetails() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-6">
-                    Batch Information
+                    {t("inventory.batchInformation", "Batch Information")}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -120,7 +122,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Product
+                            {t("inventory.productName", "Product Name")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -136,7 +138,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Batch Number
+                            {t("inventory.batch", "Batch Number")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -149,7 +151,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Status
+                            {t("inventory.status", "Status")}
                         </p>
 
                         <span className="inline-block mt-1 px-3 py-1 bg-green-100 text-green-700 text-sm rounded-full">
@@ -162,7 +164,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Initial Quantity
+                            {t("inventory.initialQuantity", "Initial Quantity")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -175,7 +177,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Remaining Quantity
+                            {t("inventory.remainingQuantity", "Remaining Quantity")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -188,7 +190,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Buying Price
+                            {t("inventory.buyingPrice", "Buying Price")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -204,7 +206,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Selling Price
+                            {t("inventory.sellingPrice", "Selling Price")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -220,7 +222,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Purchase Date
+                            {t("inventory.purchaseDate", "Purchase Date")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -237,7 +239,7 @@ function InventoryDetails() {
 
                     <div>
                         <p className="text-sm text-gray-500">
-                            Expiry Date
+                            {t("inventory.expiryDate", "Expiry Date")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -261,7 +263,7 @@ function InventoryDetails() {
                 <div className="bg-white border rounded-lg p-5">
 
                     <p className="text-sm text-gray-500">
-                        Initial Quantity
+                        {t("inventory.initialQuantity", "Initial Quantity")}
                     </p>
 
                     <p className="text-2xl font-bold mt-2">
@@ -274,7 +276,7 @@ function InventoryDetails() {
                 <div className="bg-white border rounded-lg p-5">
 
                     <p className="text-sm text-gray-500">
-                        Remaining Quantity
+                        {t("inventory.remainingQuantity", "Remaining Quantity")}
                     </p>
 
                     <p className="text-2xl font-bold mt-2">
@@ -287,7 +289,7 @@ function InventoryDetails() {
                 <div className="bg-white border rounded-lg p-5">
 
                     <p className="text-sm text-gray-500">
-                        Sold / Used
+                        {t("inventory.soldUsed", "Sold / Used")}
                     </p>
 
                     <p className="text-2xl font-bold mt-2">
@@ -308,7 +310,7 @@ function InventoryDetails() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-5">
-                    Important Dates
+                    {t("inventory.importantDates", "Important Dates")}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -316,7 +318,7 @@ function InventoryDetails() {
                     <div>
 
                         <p className="text-sm text-gray-500">
-                            Purchase Date
+                            {t("inventory.purchaseDate", "Purchase Date")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -333,7 +335,7 @@ function InventoryDetails() {
                     <div>
 
                         <p className="text-sm text-gray-500">
-                            Expiry Date
+                            {t("inventory.expiryDate", "Expiry Date")}
                         </p>
 
                         <p className="font-semibold mt-1">
@@ -356,7 +358,7 @@ function InventoryDetails() {
             <div className="bg-white border rounded-lg p-6">
 
                 <h2 className="text-xl font-semibold mb-5">
-                    Pricing
+                    {t("inventory.pricing", "Pricing")}
                 </h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -364,7 +366,7 @@ function InventoryDetails() {
                     <div>
 
                         <p className="text-sm text-gray-500">
-                            Buying Price
+                            {t("inventory.buyingPrice", "Buying Price")}
                         </p>
 
                         <p className="text-lg font-semibold mt-1">
@@ -380,7 +382,7 @@ function InventoryDetails() {
                     <div>
 
                         <p className="text-sm text-gray-500">
-                            Selling Price
+                            {t("inventory.sellingPrice", "Selling Price")}
                         </p>
 
                         <p className="text-lg font-semibold mt-1">
@@ -396,7 +398,7 @@ function InventoryDetails() {
                     <div>
 
                         <p className="text-sm text-gray-500">
-                            Potential Value
+                            {t("inventory.potentialValue", "Potential Value")}
                         </p>
 
                         <p className="text-lg font-semibold mt-1">
@@ -421,30 +423,30 @@ function InventoryDetails() {
             <div className="bg-white border rounded-lg overflow-hidden">
                 <div className="p-6 border-b">
                     <h2 className="text-xl font-semibold">
-                        Stock Movement History
+                        {t("inventory.stockMovementHistory", "Stock Movement History")}
                     </h2>
                     <p className="text-gray-500 text-sm mt-1">
-                        Track all quantity changes for this batch
+                        {t("inventory.stockMovementDesc", "Track all quantity changes for this batch")}
                     </p>
                 </div>
 
                 {movementLoading ? (
                     <div className="p-6 text-center text-gray-500">
-                        Loading stock movements...
+                        {t("inventory.loadingMovements", "Loading stock movements...")}
                     </div>
                 ) : movements.length === 0 ? (
                     <div className="p-6 text-center text-gray-500">
-                        No stock movements found.
+                        {t("inventory.noMovements", "No stock movements found.")}
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead className="bg-gray-50 border-b">
                                 <tr>
-                                    <th className="text-left p-4">Type</th>
-                                    <th className="text-left p-4">Quantity</th>
-                                    <th className="text-left p-4">Reason</th>
-                                    <th className="text-left p-4">Date</th>
+                                    <th className="text-left p-4">{t("inventory.type", "Type")}</th>
+                                    <th className="text-left p-4">{t("inventory.quantity", "Quantity")}</th>
+                                    <th className="text-left p-4">{t("inventory.reason", "Reason")}</th>
+                                    <th className="text-left p-4">{t("inventory.date", "Date")}</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -48,7 +48,7 @@ class NotificationRepository {
             LIMIT $3 OFFSET $4
         `;
         const result = await pool.query(query, [user_id, store_id, limit, offset]);
-        return result.rows;
+        return result.rows || [];
     }
 
     async countUnread(user_id: string, store_id: string): Promise<number> {
@@ -80,14 +80,42 @@ class NotificationRepository {
         const result = await pool.query(query, [user_id, store_id]);
         return result.rowCount || 0;
     }
-    async updateSmsStatus(id: string): Promise<void> {
-        const query = `
-            UPDATE notifications 
-            SET sms_sent = true, sms_sent_at = CURRENT_TIMESTAMP
-            WHERE id = $1
-        `;
-        await pool.query(query, [id]);
+    async lockAndSendSms(id: string, sendCallback: () => Promise<boolean>): Promise<boolean> {
+        const client = await pool.connect();
+        try {
+            await client.query('BEGIN');
+            const lockQuery = `SELECT id, sms_sent FROM notifications WHERE id = $1 FOR UPDATE NOWAIT`;
+            const lockResult = await client.query(lockQuery, [id]);
+            
+            if (lockResult.rows.length === 0 || lockResult.rows[0].sms_sent) {
+                await client.query('ROLLBACK');
+                return false; 
+            }
+
+            const success = await sendCallback();
+            
+            if (success) {
+                await client.query(`UPDATE notifications SET sms_sent = true, sms_sent_at = CURRENT_TIMESTAMP WHERE id = $1`, [id]);
+                await client.query('COMMIT');
+                return true;
+            } else {
+                await client.query('ROLLBACK');
+                return false;
+            }
+        } catch (e: any) {
+            await client.query('ROLLBACK');
+            if (e.code === '55P03') { // lock_not_available
+                console.log(`[NotificationRepository] Notification ${id} is currently locked by another process. Skipping SMS.`);
+            } else {
+                console.error("[NotificationRepository] Error during SMS transaction:", e);
+            }
+            return false;
+        } finally {
+            client.release();
+        }
     }
+
+
 }
 
 export default new NotificationRepository();

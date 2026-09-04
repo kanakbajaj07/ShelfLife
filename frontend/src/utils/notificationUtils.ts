@@ -11,7 +11,7 @@ export const getNotificationRoute = (notification: AppNotification): string | nu
     switch (notification.type) {
         case "LOW_STOCK":
         case "OUT_OF_STOCK":
-            return `/inventory/${notification.reference_id}`;
+            return `/inventory`;
             
         case "EXPIRING_SOON":
             return `/products`; // Or expiry management if that maps better, but prompt suggested product/inventory

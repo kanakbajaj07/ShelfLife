@@ -10,8 +10,10 @@ import {
 } from "../api/purchaseOrderItemApi";
 import { getAllProducts } from "../api/productApi";
 import { getAllSuppliers } from "../api/supplierApi";
+import { useTranslation } from "react-i18next";
 
 function PurchaseOrders() {
+    const { t } = useTranslation();
     const { dbUser } = useAuth();
     const navigate = useNavigate();
     const [orders, setOrders] = useState<any[]>([]);
@@ -103,25 +105,25 @@ function PurchaseOrders() {
         }
 
         if (!orderNumber || !supplierId || !orderDate) {
-            alert("Please fill all required fields");
+            alert(t("purchases.fillRequired", "Please fill all required fields"));
             return;
         }
 
         const validItems = orderItems.filter(item => item.productId && item.quantity > 0);
         if (validItems.length === 0) {
-            alert("Please add at least one valid product with a quantity greater than 0");
+            alert(t("purchases.validProduct", "Please add at least one valid product with a quantity greater than 0"));
             return;
         }
 
         const productIds = validItems.map(i => i.productId);
         if (new Set(productIds).size !== productIds.length) {
-            alert("Duplicate products are not allowed. Please combine quantities for the same product.");
+            alert(t("purchases.duplicateProducts", "Duplicate products are not allowed. Please combine quantities for the same product."));
             return;
         }
 
         const invalidPrice = validItems.find(item => item.buyingPrice < 0);
         if (invalidPrice) {
-            alert("Buying price cannot be negative");
+            alert(t("purchases.negativePrice", "Buying price cannot be negative"));
             return;
         }
 
@@ -163,7 +165,7 @@ function PurchaseOrders() {
             setNotes("");
             setOrderItems([{ productId: "", quantity: 0, buyingPrice: 0 }]);
             setShowForm(false);
-            alert("Purchase Order created successfully");
+            alert(t("purchases.createSuccess", "Purchase Order created successfully"));
         } catch (error: any) {
             console.error("Create Purchase Order Error:", error);
             alert(error?.response?.data?.message || "Failed to create purchase order");
@@ -175,7 +177,7 @@ function PurchaseOrders() {
     if (loading) {
         return (
             <div className="p-6">
-                <p>Loading purchase orders...</p>
+                <p>{t("purchases.loadingOrders", "Loading purchase orders...")}</p>
             </div>
         );
     }
@@ -185,31 +187,31 @@ function PurchaseOrders() {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">Purchase Orders</h1>
-                    <p className="text-gray-500 mt-1">Manage orders placed with suppliers</p>
+                    <h1 className="text-3xl font-bold">{t("purchases.title", "Purchase Orders")}</h1>
+                    <p className="text-gray-500 mt-1">{t("purchases.description", "Manage orders placed with suppliers")}</p>
                 </div>
                 <button
                     onClick={() => setShowForm(true)}
                     className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                 >
-                    + Create Purchase Order
+                    {t("purchases.createBtn", "+ Create Purchase Order")}
                 </button>
             </div>
 
             {/* Create Purchase Order Form */}
             {showForm && (
                 <div className="bg-white border rounded-lg p-6 max-w-4xl">
-                    <h2 className="text-xl font-semibold mb-6">Create Purchase Order</h2>
+                    <h2 className="text-xl font-semibold mb-6">{t("purchases.createFormTitle", "Create Purchase Order")}</h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                         {/* Left Side: Order Information */}
                         <div className="space-y-4">
                             <h3 className="font-semibold text-gray-700 border-b pb-2 mb-4">
-                                Order Information
+                                {t("purchases.orderInformation", "Order Information")}
                             </h3>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Order Number *</label>
+                                <label className="block text-sm font-medium mb-1">{t("purchases.orderNumberReq", "Order Number *")}</label>
                                 <input
                                     type="text"
                                     value={orderNumber}
@@ -220,13 +222,13 @@ function PurchaseOrders() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Supplier *</label>
+                                <label className="block text-sm font-medium mb-1">{t("purchases.supplierReq", "Supplier *")}</label>
                                 <select
                                     value={supplierId}
                                     onChange={(e) => setSupplierId(e.target.value)}
                                     className="w-full border rounded-lg px-3 py-2"
                                 >
-                                    <option value="">Select Supplier</option>
+                                    <option value="">{t("purchases.selectSupplier", "Select Supplier")}</option>
                                     {suppliers.map(s => (
                                         <option key={s.id} value={s.id}>{s.name || s.id}</option>
                                     ))}
@@ -234,7 +236,7 @@ function PurchaseOrders() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Order Date *</label>
+                                <label className="block text-sm font-medium mb-1">{t("purchases.orderDateReq", "Order Date *")}</label>
                                 <input
                                     type="date"
                                     value={orderDate}
@@ -244,7 +246,7 @@ function PurchaseOrders() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Expected Delivery Date</label>
+                                <label className="block text-sm font-medium mb-1">{t("purchases.expectedDelivery", "Expected Delivery Date")}</label>
                                 <input
                                     type="date"
                                     value={expectedDeliveryDate}
@@ -254,12 +256,12 @@ function PurchaseOrders() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium mb-1">Notes</label>
+                                <label className="block text-sm font-medium mb-1">{t("purchases.notes", "Notes")}</label>
                                 <textarea
                                     value={notes}
                                     onChange={(e) => setNotes(e.target.value)}
                                     className="w-full border rounded-lg px-3 py-2 h-24"
-                                    placeholder="Optional notes..."
+                                    placeholder={t("purchases.optionalNotes", "Optional notes...")}
                                 />
                             </div>
                         </div>
@@ -267,27 +269,27 @@ function PurchaseOrders() {
                         {/* Right Side: Order Items */}
                         <div>
                             <h3 className="font-semibold text-gray-700 border-b pb-2 mb-4">
-                                Order Items
+                                {t("purchases.orderItems", "Order Items")}
                             </h3>
 
                             <div className="space-y-4">
                                 {orderItems.map((item, index) => (
                                     <div key={index} className="flex gap-2 items-center bg-gray-50 p-3 rounded-lg border">
                                         <div className="flex-1">
-                                            <label className="block text-xs font-medium text-gray-500 mb-1">Product</label>
+                                            <label className="block text-xs font-medium text-gray-500 mb-1">{t("purchases.product", "Product")}</label>
                                             <select
                                                 value={item.productId}
                                                 onChange={(e) => handleUpdateItem(index, 'productId', e.target.value)}
                                                 className="w-full min-w-[120px] border rounded px-2 py-1 text-sm"
                                             >
-                                                <option value="">Select ▼</option>
+                                                <option value="">{t("purchases.selectDown", "Select ▼")}</option>
                                                 {products.map(p => (
                                                     <option key={p.id} value={p.id}>{p.name}</option>
                                                 ))}
                                             </select>
                                         </div>
                                         <div className="w-20">
-                                            <label className="block text-xs font-medium text-gray-500 mb-1">Quantity</label>
+                                            <label className="block text-xs font-medium text-gray-500 mb-1">{t("purchases.quantity", "Quantity")}</label>
                                             <input
                                                 type="number"
                                                 min="1"
@@ -297,7 +299,7 @@ function PurchaseOrders() {
                                             />
                                         </div>
                                         <div className="w-24">
-                                            <label className="block text-xs font-medium text-gray-500 mb-1">Buying Price</label>
+                                            <label className="block text-xs font-medium text-gray-500 mb-1">{t("purchases.buyingPrice", "Buying Price")}</label>
                                             <div className="relative">
                                                 <span className="absolute left-2 top-1 text-sm text-gray-500">₹</span>
                                                 <input
@@ -320,7 +322,7 @@ function PurchaseOrders() {
                                                 onClick={() => handleRemoveProduct(index)}
                                                 className="px-2 py-1 text-red-600 hover:bg-red-50 rounded"
                                             >
-                                                Remove
+                                                {t("purchases.remove", "Remove")}
                                             </button>
                                         </div>
                                     </div>
@@ -330,13 +332,13 @@ function PurchaseOrders() {
                                     onClick={handleAddProduct}
                                     className="text-blue-500 text-sm font-medium hover:underline"
                                 >
-                                    + Add Product
+                                    {t("purchases.addProduct", "+ Add Product")}
                                 </button>
                             </div>
 
                             <div className="mt-6 border-t pt-4">
                                 <div className="flex justify-between items-center text-lg font-bold">
-                                    <span>Total Amount:</span>
+                                    <span>{t("purchases.totalAmountTitle", "Total Amount:")}</span>
                                     <span>₹{totalAmount}</span>
                                 </div>
                             </div>
@@ -348,13 +350,13 @@ function PurchaseOrders() {
                             onClick={() => setShowForm(false)}
                             className="px-6 py-2 border rounded-lg hover:bg-gray-50"
                         >
-                            Cancel
+                            {t("purchases.cancel", "Cancel")}
                         </button>
                         <button
                             onClick={handleCreateOrder}
                             className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                         >
-                            Create Purchase Order
+                            {t("purchases.createFormTitle", "Create Purchase Order")}
                         </button>
                     </div>
                 </div>
@@ -365,22 +367,22 @@ function PurchaseOrders() {
                 <table className="w-full">
                     <thead>
                         <tr className="bg-gray-100 border-b">
-                            <th className="text-left p-4">Order Number</th>
-                            <th className="text-left p-4">Supplier</th>
-                            <th className="text-left p-4">Order Date</th>
-                            <th className="text-left p-4">Amount</th>
-                            <th className="text-left p-4">Status</th>
-                            <th className="text-left p-4">Actions</th>
+                            <th className="text-left p-4">{t("purchases.orderNumber", "Order Number")}</th>
+                            <th className="text-left p-4">{t("purchases.supplier", "Supplier")}</th>
+                            <th className="text-left p-4">{t("purchases.orderDate", "Order Date")}</th>
+                            <th className="text-left p-4">{t("purchases.amount", "Amount")}</th>
+                            <th className="text-left p-4">{t("purchases.status", "Status")}</th>
+                            <th className="text-left p-4">{t("purchases.actions", "Actions")}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan={5} className="p-6 text-center">Loading purchase orders...</td>
+                                <td colSpan={5} className="p-6 text-center">{t("purchases.loadingOrders", "Loading purchase orders...")}</td>
                             </tr>
                         ) : orders.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="p-6 text-center">No purchase orders found.</td>
+                                <td colSpan={5} className="p-6 text-center">{t("purchases.noOrders", "No purchase orders found.")}</td>
                             </tr>
                         ) : (
                             orders.map((order) => {
@@ -401,7 +403,7 @@ function PurchaseOrders() {
                                                 onClick={() => navigate(`/purchase-orders/${order.id}`)}
                                                 className="px-3 py-1 border rounded-lg hover:bg-gray-100 text-sm font-medium"
                                             >
-                                                View
+                                                {t("purchases.view", "View")}
                                             </button>
                                         </td>
                                     </tr>

@@ -24,6 +24,7 @@ import forecastRoutes from "./routes/forecast.routes";
 import teamRoutes from "./routes/team.routes";
 import notificationRoutes from "./routes/notification.routes";
 import notificationPreferenceRoutes from "./routes/notificationPreference.routes";
+import pushRoutes from "./routes/push.routes";
 const app = express();
 
 // Middlewares
@@ -51,6 +52,7 @@ app.use("/api/stores", storeRoutes);
 app.use("/api/waste", wasteRoutes);
 app.use("/api/forecast", forecastRoutes);
 app.use("/api/team", teamRoutes);
+app.use("/api/notifications/push", pushRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/notification-preferences", notificationPreferenceRoutes);
 

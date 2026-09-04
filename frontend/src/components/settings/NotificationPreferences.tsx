@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { notificationPreferenceApi, NotificationPreferences as NotificationPrefsType } from "../../api/notificationPreferenceApi";
+import { notificationPreferenceApi, type NotificationPreferences as NotificationPrefsType } from "../../api/notificationPreferenceApi";
+import { notificationApi } from "../../api/notificationApi";
 
 export default function NotificationPreferences() {
     const [preferences, setPreferences] = useState<NotificationPrefsType | null>(null);
@@ -7,6 +8,9 @@ export default function NotificationPreferences() {
     const [saving, setSaving] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    
+    // Web Push State
+    const [pushStatus, setPushStatus] = useState<string>("checking");
 
     useEffect(() => {
         loadPreferences();
@@ -18,11 +22,94 @@ export default function NotificationPreferences() {
             setError("");
             const res = await notificationPreferenceApi.getPreferences();
             setPreferences(res.data);
+            await checkPushSubscription();
         } catch (err: any) {
             console.error("Failed to load notification preferences", err);
             setError("Unable to load notification preferences.");
         } finally {
             setLoading(false);
+        }
+    };
+
+    const urlBase64ToUint8Array = (base64String: string) => {
+        const padding = '='.repeat((4 - base64String.length % 4) % 4);
+        const base64 = (base64String + padding)
+            .replace(/\-/g, '+')
+            .replace(/_/g, '/');
+        const rawData = window.atob(base64);
+        const outputArray = new Uint8Array(rawData.length);
+        for (let i = 0; i < rawData.length; ++i) {
+            outputArray[i] = rawData.charCodeAt(i);
+        }
+        return outputArray;
+    };
+
+    const checkPushSubscription = async () => {
+        if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+            setPushStatus("unsupported");
+            return;
+        }
+
+        if (Notification.permission === 'denied') {
+            setPushStatus("denied");
+            return;
+        }
+
+        try {
+            const registration = await navigator.serviceWorker.getRegistration();
+            if (registration) {
+                const subscription = await registration.pushManager.getSubscription();
+                if (subscription) {
+                    setPushStatus("enabled");
+                    return;
+                }
+            }
+            setPushStatus("disabled");
+        } catch (e) {
+            console.error("Error checking push subscription", e);
+            setPushStatus("error");
+        }
+    };
+
+    const enablePushNotifications = async () => {
+        try {
+            setPushStatus("checking");
+            const permission = await Notification.requestPermission();
+            
+            if (permission !== 'granted') {
+                setPushStatus("denied");
+                return;
+            }
+
+            const registration = await navigator.serviceWorker.register('/service-worker.js');
+            await navigator.serviceWorker.ready;
+
+            const { publicKey } = await notificationApi.getVapidPublicKey();
+            
+            const subscription = await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: urlBase64ToUint8Array(publicKey)
+            });
+
+            await notificationApi.subscribeToPush(subscription);
+            
+            setPushStatus("enabled");
+            setMessage("Browser notifications enabled successfully!");
+            setTimeout(() => setMessage(""), 3000);
+        } catch (error: any) {
+            console.error("Failed to enable push notifications", error);
+            setError("Failed to enable browser notifications.");
+            setPushStatus("disabled");
+        }
+    };
+
+    const testPushNotification = async () => {
+        try {
+            await notificationApi.testPush();
+            setMessage("Test notification sent! Check your device.");
+            setTimeout(() => setMessage(""), 3000);
+        } catch (error) {
+            setError("Failed to send test notification.");
         }
     };
 
@@ -46,9 +133,12 @@ export default function NotificationPreferences() {
             setError("");
             setMessage("");
 
+            // Update preferences
             const res = await notificationPreferenceApi.updatePreferences(preferences);
             setPreferences(res.data);
-            setMessage("Notification preferences updated successfully.");
+
+            
+            setMessage("Notification settings updated successfully.");
             
             // Clear success message after 3 seconds
             setTimeout(() => setMessage(""), 3000);
@@ -114,9 +204,39 @@ export default function NotificationPreferences() {
     return (
         <form onSubmit={handleSave} className="bg-white rounded-lg shadow p-6 mt-8">
             <h2 className="text-xl font-semibold mb-1">Notification Settings</h2>
-            <p className="text-gray-500 text-sm mb-6">Manage which automatic alerts you wish to receive.</p>
+            <p className="text-gray-500 text-sm mb-6">Manage which automatic alerts you wish to receive and where to send them.</p>
+
+            <div className="mb-8 p-4 border rounded-lg bg-gray-50 flex justify-between items-center">
+                <div>
+                    <h3 className="text-sm font-medium text-gray-900">Browser Push Notifications</h3>
+                    <p className="text-gray-500 text-xs mt-1">
+                        {pushStatus === 'unsupported' && "Your browser does not support push notifications."}
+                        {pushStatus === 'denied' && "You have blocked notifications in your browser settings."}
+                        {pushStatus === 'disabled' && "Receive alerts directly on this device."}
+                        {pushStatus === 'enabled' && "Push notifications are enabled on this device."}
+                    </p>
+                </div>
+                <div>
+                    {pushStatus === 'disabled' && (
+                        <button type="button" onClick={enablePushNotifications} className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
+                            Enable
+                        </button>
+                    )}
+                    {pushStatus === 'enabled' && (
+                        <div className="flex gap-2">
+                            <button type="button" onClick={testPushNotification} className="px-3 py-2 bg-gray-200 text-gray-800 rounded text-sm hover:bg-gray-300">
+                                Send Test
+                            </button>
+                            <span className="px-4 py-2 bg-green-100 text-green-800 rounded text-sm font-medium">
+                                Enabled ✓
+                            </span>
+                        </div>
+                    )}
+                </div>
+            </div>
 
             <div className="divide-y divide-gray-200">
+
                 <ToggleSwitch 
                     label="Low Stock Alerts"
                     description="Receive alerts when inventory falls below the configured threshold"

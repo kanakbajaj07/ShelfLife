@@ -3,7 +3,7 @@ import userRepository from "../repositories/user.repository";
 import AppError from "../utils/AppError";
 import { CreateNotificationData, Notification } from "../models/notification.model";
 import { User } from "../models/user.model";
-import smsService from "./sms.service";
+import pushNotificationService from "./pushNotification.service";
 import notificationPreferenceRepository from "../repositories/notificationPreference.repository";
 
 class NotificationService {
@@ -47,85 +47,97 @@ class NotificationService {
 
         const notification = await notificationRepository.create(createData);
 
-        // Asynchronously process SMS so we don't block the critical path
-        void this.processNotificationForSms(notification, user.store_id!);
+        // Asynchronously process Push Notifications so we don't block the critical path
+        void this.processNotificationForPush(notification, user.store_id!);
 
         return notification;
     }
 
-    private async processNotificationForSms(notification: Notification, store_id: string) {
+    private getNotificationRoute(notification: Notification): string {
+        if (!notification.reference_type || !notification.reference_id) {
+            return '/dashboard/notifications';
+        }
+
+        switch (notification.type) {
+            case "LOW_STOCK":
+            case "OUT_OF_STOCK":
+                return `/inventory`;
+            case "EXPIRING_SOON":
+                return `/products`;
+            case "REORDER_REQUIRED":
+            case "PURCHASE":
+                return `/purchase-orders/${notification.reference_id}`;
+            case "ORDER":
+                return `/sales/${notification.reference_id}`;
+            case "WASTE":
+                return `/waste`;
+            case "TEAM":
+                return `/team`;
+            default:
+                return '/dashboard/notifications';
+        }
+    }
+
+    private async processNotificationForPush(notification: Notification, store_id: string) {
         try {
-            // 1. Check SMS eligibility
-            const eligibleTypes = ['OUT_OF_STOCK', 'LOW_STOCK', 'EXPIRING_SOON', 'REORDER_REQUIRED'];
-            if (!eligibleTypes.includes(notification.type)) {
-                return; // Not eligible
-            }
-
-            // 2. Prevent duplicates (just in case this is ever called manually again)
-            if (notification.sms_sent) {
-                return;
-            }
-
-            // 3. Identify Owners for this store
+            // Identify Owners for this store to receive critical alerts
             const owners = await userRepository.findOwnersByStoreId(store_id);
             if (!owners || owners.length === 0) {
+                console.log(`[Push] No owners found for store ${store_id}. Skipping push.`);
                 return;
             }
 
-            // 4. For each Owner, check preferences and send SMS
+            // For each Owner, check preferences and send Push Notification
             for (const owner of owners) {
-                if (!owner.phone) {
-                    console.log(`[NotificationService] Owner ${owner.id} has no phone number. Skipping SMS.`);
-                    continue;
-                }
-
                 // Get preference for this specific owner and store
                 let prefsRecord = await notificationPreferenceRepository.getPreferences(owner.id, store_id);
                 let prefs = prefsRecord || {
                     low_stock_alerts: true,
                     out_of_stock_alerts: true,
                     expiry_alerts: true,
-                    reorder_alerts: false
+                    reorder_alerts: false,
+                    push_enabled: true
                 };
 
-                // Check preference map
-                let isEnabled = false;
+                // Check general push preference
+                if (!prefs.push_enabled) {
+                    continue;
+                }
+
+                // Check specific alert preference map
+                let isEnabled = true; // default to true for general notifications
                 if (notification.type === 'LOW_STOCK') isEnabled = prefs.low_stock_alerts;
                 else if (notification.type === 'OUT_OF_STOCK') isEnabled = prefs.out_of_stock_alerts;
                 else if (notification.type === 'EXPIRING_SOON') isEnabled = prefs.expiry_alerts;
                 else if (notification.type === 'REORDER_REQUIRED') isEnabled = prefs.reorder_alerts;
 
                 if (!isEnabled) {
-                    console.log(`[NotificationService] Owner ${owner.id} has SMS disabled for ${notification.type}. Skipping.`);
+                    console.log(`[Push] Owner ${owner.id} has disabled alerts for ${notification.type}. Skipping push.`);
                     continue;
                 }
 
-                // Format SMS message
-                let message = "";
-                if (notification.type === 'LOW_STOCK') {
-                    message = `ShelfLife Alert: ${notification.title}. ${notification.message}`;
-                } else if (notification.type === 'OUT_OF_STOCK') {
-                    message = `ShelfLife Alert: ${notification.title}. ${notification.message}`;
-                } else if (notification.type === 'EXPIRING_SOON') {
-                    message = `ShelfLife Alert: ${notification.title}. ${notification.message}`;
-                } else if (notification.type === 'REORDER_REQUIRED') {
-                    message = `ShelfLife Alert: ${notification.title}. ${notification.message}`;
-                } else {
-                    message = `ShelfLife Alert: ${notification.message}`;
-                }
+                // Append store context if not already in the message (to handle multi-store context)
+                const title = `ShelfLife Alert`;
+                let body = notification.message || "You have a new notification.";
 
-                // Send SMS
-                const success = await smsService.sendSms(owner.phone, message);
-                
-                if (success) {
-                    await notificationRepository.updateSmsStatus(notification.id);
-                }
+                const clickUrl = this.getNotificationRoute(notification);
+
+                console.log(`[Push] Attempting to send push to User ${owner.id} for Store ${store_id}. (Type: ${notification.type})`);
+                await pushNotificationService.sendPushToUser(
+                    owner.id,
+                    store_id,
+                    title,
+                    body,
+                    clickUrl
+                );
             }
 
-        } catch (error) {
-            console.error("[NotificationService] Error processing SMS notification:", error);
+        } catch (error: any) {
+            console.error("[NotificationService] Error processing Push notification:", error.message);
         }
     }
+
+
 
     async getUserNotifications(user: User, page: number = 1, limit: number = 20): Promise<Notification[]> {
         this.validateUserAndStore(user);

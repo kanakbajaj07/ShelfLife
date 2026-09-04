@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getSales } from "../api/salesApi";
+import { useTranslation } from "react-i18next";
 
 function Sales() {
+    const { t } = useTranslation();
 
     const { dbUser } = useAuth();
     const navigate = useNavigate();
@@ -54,7 +56,7 @@ function Sales() {
 
         return (
             <div className="p-6">
-                <p>Loading sales...</p>
+                <p>{t("sales.loading", "Loading sales...")}</p>
             </div>
         );
 
@@ -72,11 +74,11 @@ function Sales() {
                 <div>
 
                     <h1 className="text-3xl font-bold">
-                        Sales
+                        {t("sales.title", "Sales")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        Manage sales and transactions
+                        {t("sales.description", "Manage sales and transactions")}
                     </p>
 
                 </div>
@@ -86,7 +88,7 @@ function Sales() {
                     onClick={() => navigate("/sales/new")}
                     className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                 >
-                    + Create Sale
+                    {t("sales.createSaleBtn", "+ Create Sale")}
                 </button>
 
             </div>
@@ -103,27 +105,27 @@ function Sales() {
                         <tr className="bg-gray-100 border-b">
 
                             <th className="text-left p-4">
-                                Sale Number
+                                {t("sales.saleNumber", "Sale Number")}
                             </th>
 
                             <th className="text-left p-4">
-                                Sale Date
+                                {t("sales.saleDate", "Sale Date")}
                             </th>
 
                             <th className="text-left p-4">
-                                Payment Method
+                                {t("sales.paymentMethod", "Payment Method")}
                             </th>
 
                             <th className="text-left p-4">
-                                Total Amount
+                                {t("sales.totalAmount", "Total Amount")}
                             </th>
 
                             <th className="text-left p-4">
-                                Status
+                                {t("sales.status", "Status")}
                             </th>
 
                             <th className="text-left p-4">
-                                Actions
+                                {t("sales.actions", "Actions")}
                             </th>
 
                         </tr>
@@ -141,7 +143,7 @@ function Sales() {
                                     colSpan={6}
                                     className="p-6 text-center text-gray-500"
                                 >
-                                    No sales found.
+                                    {t("sales.noSales", "No sales found.")}
                                 </td>
 
                             </tr>
@@ -168,7 +170,7 @@ function Sales() {
 
 
                                     <td className="p-4">
-                                        {sale.payment_method || "-"}
+                                        {sale.payment_method ? (t(`sales.payment_${sale.payment_method.toLowerCase()}`, sale.payment_method) as string) : "-"}
                                     </td>
 
 
@@ -183,7 +185,7 @@ function Sales() {
 
                                         <span className="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded-full">
 
-                                            {sale.status}
+                                            {t(`sales.status_${sale.status.toLowerCase()}`, sale.status) as string}
 
                                         </span>
 
@@ -200,7 +202,7 @@ function Sales() {
                                             }
                                             className="px-3 py-1 border rounded-lg hover:bg-gray-100 text-sm"
                                         >
-                                            View
+                                            {t("sales.view", "View")}
                                         </button>
 
                                     </td>

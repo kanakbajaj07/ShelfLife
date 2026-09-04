@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { createProduct } from "../api/productApi";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 function AddProduct() {
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
     const { dbUser } = useAuth();
@@ -71,11 +73,11 @@ function AddProduct() {
         <div className="max-w-3xl">
 
             <h1 className="text-2xl font-bold">
-                Add New Product
+                {t("products.addNew")}
             </h1>
 
             <p className="text-gray-500 mt-1">
-                Add a new product to your store
+                {t("products.addProductDesc", "Add a new product to your store")}
             </p>
 
             {error && (
@@ -93,7 +95,7 @@ function AddProduct() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Product Name
+                        {t("products.productName")}
                     </label>
 
                     <input
@@ -101,7 +103,7 @@ function AddProduct() {
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        placeholder="e.g. Milk"
+                        placeholder={t("products.egMilk", "e.g. Milk")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -113,7 +115,7 @@ function AddProduct() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        SKU
+                        {t("products.sku")}
                     </label>
 
                     <input
@@ -121,7 +123,7 @@ function AddProduct() {
                         name="sku"
                         value={formData.sku}
                         onChange={handleChange}
-                        placeholder="e.g. MILK-001"
+                        placeholder={t("products.egSku", "e.g. MILK-001")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -133,7 +135,7 @@ function AddProduct() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Barcode
+                        {t("products.barcode")}
                     </label>
 
                     <input
@@ -141,7 +143,7 @@ function AddProduct() {
                         name="barcode"
                         value={formData.barcode}
                         onChange={handleChange}
-                        placeholder="Product barcode"
+                        placeholder={t("products.productBarcode", "Product barcode")}
                         className="w-full border rounded-lg px-4 py-2"
                     />
 
@@ -152,7 +154,7 @@ function AddProduct() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Unit
+                        {t("products.unit")}
                     </label>
 
                     <input
@@ -160,7 +162,7 @@ function AddProduct() {
                         name="unit"
                         value={formData.unit}
                         onChange={handleChange}
-                        placeholder="e.g. litre, kg, piece"
+                        placeholder={t("products.egUnit", "e.g. litre, kg, piece")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -172,7 +174,7 @@ function AddProduct() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Shelf Life (Days)
+                        {t("products.shelfLife")}
                     </label>
 
                     <input
@@ -182,7 +184,7 @@ function AddProduct() {
                             formData.shelf_life_days
                         }
                         onChange={handleChange}
-                        placeholder="e.g. 7"
+                        placeholder={t("products.egDays", "e.g. 7")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -203,7 +205,7 @@ function AddProduct() {
                     />
 
                     <label>
-                        This product is perishable
+                        {t("products.isPerishableText", "This product is perishable")}
                     </label>
 
                 </div>
@@ -216,7 +218,7 @@ function AddProduct() {
                         type="submit"
                         className="px-5 py-2 bg-black text-white rounded-lg"
                     >
-                        Create Product
+                        {t("products.createProduct", "Create Product")}
                     </button>
 
                     <button
@@ -226,7 +228,7 @@ function AddProduct() {
                         }
                         className="px-5 py-2 border rounded-lg"
                     >
-                        Cancel
+                        {t("products.cancel", "Cancel")}
                     </button>
 
                 </div>

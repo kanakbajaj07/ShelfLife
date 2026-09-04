@@ -3,8 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import apiClient from "../../api/apiClient";
 import { auth } from "../../firebase/firebase";
+import { useTranslation } from "react-i18next";
 
 function Register() {
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
     const { register, fetchDbUser } = useAuth();
@@ -45,7 +47,7 @@ function Register() {
         } catch (err: any) {
             console.error("Registration failed", err);
             // Firebase errors usually have a message property
-            const errorMessage = err?.message || "Failed to register account";
+            const errorMessage = err?.message || t("auth.registerFailed", "Failed to register account");
             // Clean up the firebase error prefix if it exists to be more user friendly
             setError(errorMessage.replace("Firebase: ", ""));
         } finally {
@@ -58,10 +60,10 @@ function Register() {
             <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md">
                 
                 {/* Heading */}
-                <h1 className="text-3xl font-bold text-center">ShelfLife</h1>
+                <h1 className="text-3xl font-bold text-center">{t("auth.appName", "ShelfLife")}</h1>
                 
                 <p className="text-center text-gray-600 mt-2">
-                    Create your account
+                    {t("auth.registerTitle", "Create your account")}
                 </p>
 
                 {/* Error */}
@@ -76,12 +78,12 @@ function Register() {
 
                     {/* Name */}
                     <div className="mb-4">
-                        <label className="block mb-2 font-medium">Name</label>
+                        <label className="block mb-2 font-medium">{t("auth.nameLabel", "Name")}</label>
                         <input
                             type="text"
                             value={displayName}
                             onChange={(e) => setDisplayName(e.target.value)}
-                            placeholder="Enter your name"
+                            placeholder={t("auth.namePlaceholder", "Enter your name")}
                             className="w-full border rounded px-3 py-2"
                             required
                         />
@@ -89,12 +91,12 @@ function Register() {
 
                     {/* Store Name */}
                     <div className="mb-4">
-                        <label className="block mb-2 font-medium">Store Name</label>
+                        <label className="block mb-2 font-medium">{t("auth.storeNameLabel", "Store Name")}</label>
                         <input
                             type="text"
                             value={storeName}
                             onChange={(e) => setStoreName(e.target.value)}
-                            placeholder="Enter your store name"
+                            placeholder={t("auth.storeNamePlaceholder", "Enter your store name")}
                             className="w-full border rounded px-3 py-2"
                             required
                         />
@@ -102,12 +104,12 @@ function Register() {
 
                     {/* Email */}
                     <div className="mb-4">
-                        <label className="block mb-2 font-medium">Email</label>
+                        <label className="block mb-2 font-medium">{t("auth.emailLabel", "Email")}</label>
                         <input
                             type="email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            placeholder="Enter your email"
+                            placeholder={t("auth.emailPlaceholder", "Enter your email")}
                             className="w-full border rounded px-3 py-2"
                             required
                         />
@@ -115,12 +117,12 @@ function Register() {
 
                     {/* Password */}
                     <div className="mb-6">
-                        <label className="block mb-2 font-medium">Password</label>
+                        <label className="block mb-2 font-medium">{t("auth.passwordLabel", "Password")}</label>
                         <input
                             type="password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="Enter your password"
+                            placeholder={t("auth.passwordPlaceholder", "Enter your password")}
                             className="w-full border rounded px-3 py-2"
                             required
                             minLength={6}
@@ -133,16 +135,16 @@ function Register() {
                         disabled={loading}
                         className="w-full bg-black text-white py-2 rounded hover:bg-gray-800 disabled:opacity-50"
                     >
-                        {loading ? "Creating Account..." : "Register"}
+                        {loading ? t("auth.creatingAccount", "Creating Account...") : t("auth.registerBtn", "Register")}
                     </button>
 
                 </form>
 
                 {/* Login Link */}
                 <p className="text-center mt-6">
-                    Already have an account?{" "}
+                    {t("auth.haveAccountText", "Already have an account? ")}
                     <Link to="/login" className="text-blue-600 hover:underline">
-                        Login
+                        {t("auth.loginLink", "Login")}
                     </Link>
                 </p>
 

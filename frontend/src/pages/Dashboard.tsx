@@ -11,8 +11,11 @@ import { useEffect, useState } from "react";
 import { getDashboardStats } from "../api/dashboardApi";
 import type { DashboardStatsData } from "../api/dashboardApi";
 import { getSalesTrend } from "../api/reportApi";
+import { useTranslation } from "react-i18next";
 
 function Dashboard() {
+    const { t } = useTranslation();
+
     const { dbUser } = useAuth();
     const [summary, setSummary] = useState<DashboardStatsData | null>(null);
     const [salesTrend, setSalesTrend] = useState<any[]>([]);
@@ -41,45 +44,45 @@ function Dashboard() {
     if (loading) {
         return (
             <div className="p-6">
-                <p className="text-gray-500">Loading dashboard...</p>
+                <p className="text-gray-500">{t("dashboard.loading")}</p>
             </div>
         );
     }
 
     return (
         <div className="space-y-6">
-            <DashboardHeader userName={dbUser?.display_name || "User"} />
+            <DashboardHeader userName={dbUser?.display_name || t("dashboard.user")} />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
                 <StatCard
-                    title="Total Products"
+                    title={t("dashboard.totalProducts")}
                     value={summary?.total_products ?? 0}
-                    description="Active products"
+                    description={t("dashboard.totalProductsDesc")}
                 />
                 <StatCard
-                    title="Current Inventory"
+                    title={t("dashboard.currentInventory")}
                     value={summary?.total_stock ?? 0}
-                    description="Total items in stock"
+                    description={t("dashboard.currentInventoryDesc")}
                 />
                 <StatCard
-                    title="Today's Sales"
+                    title={t("dashboard.todaySales")}
                     value={`₹${Number(summary?.today_sales ?? 0).toLocaleString("en-IN")}`}
-                    description="Revenue from sales today"
+                    description={t("dashboard.todaySalesDesc")}
                 />
                 <StatCard
-                    title="Today's Purchases"
+                    title={t("dashboard.todayPurchases")}
                     value={`₹${Number(summary?.today_purchases ?? 0).toLocaleString("en-IN")}`}
-                    description="Purchases made today"
+                    description={t("dashboard.todayPurchasesDesc")}
                 />
                 <StatCard
-                    title="Today's Waste"
+                    title={t("dashboard.todayWaste")}
                     value={`₹${Number(summary?.today_waste ?? 0).toLocaleString("en-IN")}`}
-                    description="Cost of items wasted today"
+                    description={t("dashboard.todayWasteDesc")}
                 />
                 <StatCard
-                    title="Low Stock Products"
+                    title={t("dashboard.lowStockProducts")}
                     value={summary?.low_stock_products ?? 0}
-                    description="Products below reorder point"
+                    description={t("dashboard.lowStockProductsDesc")}
                 />
             </div>
 
@@ -92,13 +95,13 @@ function Dashboard() {
                 <SalesTrendChart data={salesTrend} />
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                 {dbUser?.role_name !== "Employee" && (
                     <div>
                         <DemandForecastWidget />
                     </div>
                 )}
-                <div className={dbUser?.role_name !== "Employee" ? "xl:col-span-2" : "xl:col-span-3"}>
+                <div className={dbUser?.role_name !== "Employee" ? "xl:col-span-1" : "xl:col-span-2"}>
                     <RecentActivity />
                 </div>
             </div>

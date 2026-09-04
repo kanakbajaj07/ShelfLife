@@ -107,6 +107,23 @@ class UserRepository {
         ]);
     }
 
+    // Update phone number
+    async updatePhone(
+        id: string,
+        phone: string
+    ): Promise<User> {
+        const query = `
+            UPDATE users
+            SET
+                phone = $1,
+                updated_at = NOW()
+            WHERE id = $2
+            RETURNING *;
+        `;
+        const result = await pool.query(query, [phone, id]);
+        return result.rows[0];
+    }
+
     // Find Owner by store_id
     async findOwnersByStoreId(store_id: string): Promise<User[]> {
         const query = `

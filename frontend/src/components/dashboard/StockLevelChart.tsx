@@ -8,18 +8,21 @@ import {
     ResponsiveContainer,
     Cell
 } from "recharts";
+import { useTranslation } from "react-i18next";
 
 interface StockLevelChartProps {
     data: { name: string; quantity: number }[];
 }
 
 export default function StockLevelChart({ data }: StockLevelChartProps) {
+    const { t } = useTranslation();
+
     if (!data || data.length === 0) {
         return (
             <div className="bg-white border rounded-xl p-6 h-full flex flex-col">
-                <h2 className="text-lg font-semibold mb-2">Top Products by Stock</h2>
+                <h2 className="text-lg font-semibold mb-2">{t("dashboard.topProductsByStock")}</h2>
                 <div className="flex-grow flex items-center justify-center text-gray-500">
-                    No data available
+                    {t("dashboard.noDataAvailable")}
                 </div>
             </div>
         );
@@ -28,11 +31,11 @@ export default function StockLevelChart({ data }: StockLevelChartProps) {
     return (
         <div className="bg-white border rounded-xl p-6 h-full flex flex-col">
             <h2 className="text-lg font-semibold mb-2">
-                Top Products by Stock
+                {t("dashboard.topProductsByStock")}
             </h2>
             
             <p className="text-gray-500 text-sm mb-6">
-                Highest quantity items currently in inventory
+                {t("dashboard.highestQuantityItems")}
             </p>
 
             <div className="flex-grow min-h-[300px]">
@@ -65,7 +68,7 @@ export default function StockLevelChart({ data }: StockLevelChartProps) {
                         
                         <Bar 
                             dataKey="quantity" 
-                            name="Stock Level"
+                            name={t("dashboard.stockLevel")}
                             radius={[6, 6, 0, 0]}
                             barSize={40}
                         >

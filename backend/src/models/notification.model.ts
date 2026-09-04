@@ -29,6 +29,8 @@ export interface Notification {
     is_read: boolean;
     sms_sent: boolean;
     sms_sent_at?: string;
+    email_sent: boolean;
+    email_sent_at?: string;
     created_at: string;
     updated_at: string;
 }

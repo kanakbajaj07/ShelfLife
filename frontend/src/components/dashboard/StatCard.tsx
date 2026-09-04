@@ -1,5 +1,6 @@
 
 
+
 interface StatCardProps {
     title: string;
     value: string | number;
@@ -11,6 +12,7 @@ function StatCard({
     value,
     description,
 }: StatCardProps) {
+
 
     return (
         <div className="bg-white border rounded-xl p-5">

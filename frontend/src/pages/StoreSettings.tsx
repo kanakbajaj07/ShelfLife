@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import apiClient from "../api/apiClient";
-import { useAuth } from "../context/AuthContext";
 import NotificationPreferences from "../components/settings/NotificationPreferences";
+import { useTranslation } from "react-i18next";
 
 interface Store {
     id: string;
@@ -15,7 +15,7 @@ interface Store {
 }
 
 function StoreSettings() {
-    const { dbUser } = useAuth();
+    const { t } = useTranslation();
 
     const [store, setStore] = useState<Store | null>(null);
 
@@ -126,7 +126,7 @@ function StoreSettings() {
     if (loading) {
         return (
             <div className="p-6">
-                Loading store details...
+                {t("settings.loadingStoreDetails", "Loading store details...")}
             </div>
         );
     }
@@ -136,11 +136,11 @@ function StoreSettings() {
 
             <div>
                 <h1 className="text-2xl font-semibold">
-                    Store Settings
+                    {t("settings.storeSettingsTitle", "Store Settings")}
                 </h1>
 
                 <p className="text-gray-500 mt-1">
-                    Manage your store information.
+                    {t("settings.manageStoreDesc", "Manage your store information.")}
                 </p>
             </div>
 
@@ -153,7 +153,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            Store Name
+                            {t("settings.storeNameLabel", "Store Name")}
                         </label>
 
                         <input
@@ -168,7 +168,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            Store Type
+                            {t("settings.storeTypeLabel", "Store Type")}
                         </label>
 
                         <input
@@ -183,7 +183,7 @@ function StoreSettings() {
 
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium mb-2">
-                            Address
+                            {t("settings.addressLabel", "Address")}
                         </label>
 
                         <input
@@ -197,7 +197,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            City
+                            {t("settings.cityLabel", "City")}
                         </label>
 
                         <input
@@ -211,7 +211,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            Country
+                            {t("settings.countryLabel", "Country")}
                         </label>
 
                         <input
@@ -225,7 +225,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            Timezone
+                            {t("settings.timezoneLabel", "Timezone")}
                         </label>
 
                         <input
@@ -240,7 +240,7 @@ function StoreSettings() {
 
                     <div>
                         <label className="block text-sm font-medium mb-2">
-                            Currency
+                            {t("settings.currencyLabel", "Currency")}
                         </label>
 
                         <input
@@ -273,8 +273,8 @@ function StoreSettings() {
                     className="mt-6 px-5 py-2 bg-blue-600 text-white rounded-lg disabled:opacity-50"
                 >
                     {saving
-                        ? "Saving..."
-                        : "Save Store Details"}
+                        ? t("settings.saving", "Saving...")
+                        : t("settings.saveStoreDetails", "Save Store Details")}
                 </button>
 
             </form>

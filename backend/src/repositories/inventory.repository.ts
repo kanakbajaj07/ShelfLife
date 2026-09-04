@@ -169,7 +169,8 @@ class InventoryRepository {
 
     async findAvailableBatches(
         product_id: string,
-        store_id: string
+        store_id: string,
+        client?: PoolClient
     ): Promise<InventoryBatch[]> {
 
         const query = `
@@ -180,10 +181,12 @@ class InventoryRepository {
             AND store_id = $2
             AND remaining_quantity > 0
             AND status = 'IN_STOCK'
-        ORDER BY expiry_date ASC;
+        ORDER BY expiry_date ASC, id ASC
+        FOR UPDATE;
     `;
 
-        const result = await pool.query(query, [
+        const executor = client ?? pool;
+        const result = await executor.query(query, [
             product_id,
             store_id
         ]);

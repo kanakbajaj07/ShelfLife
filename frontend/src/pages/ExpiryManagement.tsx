@@ -8,8 +8,10 @@ import {
     getExpiryStatus,
     getDaysRemaining,
 } from "../utils/expiryUtils";
+import { useTranslation } from "react-i18next";
 
 function ExpiryManagement() {
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
     const { dbUser } = useAuth();
@@ -129,7 +131,7 @@ function ExpiryManagement() {
 
             return (
                 <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700">
-                    Expired
+                    {t("expiry.expired", "Expired")}
                 </span>
             );
 
@@ -139,7 +141,7 @@ function ExpiryManagement() {
 
             return (
                 <span className="px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-700">
-                    Expiring Soon
+                    {t("expiry.expiringSoon", "Expiring Soon")}
                 </span>
             );
 
@@ -147,7 +149,7 @@ function ExpiryManagement() {
 
         return (
             <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
-                Fresh
+                {t("expiry.fresh", "Fresh")}
             </span>
         );
 
@@ -164,7 +166,7 @@ function ExpiryManagement() {
 
             return (
                 <span className="text-red-600 font-medium">
-                    Expired {Math.abs(days)} days ago
+                    {t("expiry.expiredDaysAgo", { days: Math.abs(days) })}
                 </span>
             );
 
@@ -174,7 +176,7 @@ function ExpiryManagement() {
 
             return (
                 <span className="text-red-600 font-medium">
-                    Expires today
+                    {t("expiry.expiresToday", "Expires today")}
                 </span>
             );
 
@@ -184,7 +186,7 @@ function ExpiryManagement() {
 
             return (
                 <span className="text-yellow-600 font-medium">
-                    {days} days remaining
+                    {t("expiry.daysRemaining", { days: days })}
                 </span>
             );
 
@@ -192,7 +194,7 @@ function ExpiryManagement() {
 
         return (
             <span className="text-green-600 font-medium">
-                {days} days remaining
+                {t("expiry.daysRemaining", { days: days })}
             </span>
         );
 
@@ -210,11 +212,11 @@ function ExpiryManagement() {
                 <div>
 
                     <h1 className="text-3xl font-bold">
-                        Expiry Management
+                        {t("expiry.title", "Expiry Management")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        Monitor products approaching expiry
+                        {t("expiry.description", "Monitor products approaching expiry")}
                     </p>
 
                 </div>
@@ -223,7 +225,7 @@ function ExpiryManagement() {
                     onClick={() => navigate("/inventory")}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-100"
                 >
-                    View Inventory
+                    {t("expiry.viewInventory", "View Inventory")}
                 </button>
 
             </div>
@@ -238,7 +240,7 @@ function ExpiryManagement() {
                 <div className="bg-white border rounded-xl p-5">
 
                     <p className="text-sm text-gray-500">
-                        Total Batches
+                        {t("expiry.totalBatches", "Total Batches")}
                     </p>
 
                     <p className="text-3xl font-bold mt-2">
@@ -253,7 +255,7 @@ function ExpiryManagement() {
                 <div className="bg-white border rounded-xl p-5">
 
                     <p className="text-sm text-gray-500">
-                        Expired
+                        {t("expiry.expired", "Expired")}
                     </p>
 
                     <p className="text-3xl font-bold text-red-600 mt-2">
@@ -268,7 +270,7 @@ function ExpiryManagement() {
                 <div className="bg-white border rounded-xl p-5">
 
                     <p className="text-sm text-gray-500">
-                        Expiring Soon
+                        {t("expiry.expiringSoon", "Expiring Soon")}
                     </p>
 
                     <p className="text-3xl font-bold text-yellow-600 mt-2">
@@ -283,7 +285,7 @@ function ExpiryManagement() {
                 <div className="bg-white border rounded-xl p-5">
 
                     <p className="text-sm text-gray-500">
-                        Fresh
+                        {t("expiry.fresh", "Fresh")}
                     </p>
 
                     <p className="text-3xl font-bold text-green-600 mt-2">
@@ -309,7 +311,7 @@ function ExpiryManagement() {
                                 : "bg-gray-100 hover:bg-gray-200"
                         }`}
                     >
-                        All
+                        {t("expiry.all", "All")}
                     </button>
 
                     <button
@@ -322,7 +324,7 @@ function ExpiryManagement() {
                                 : "bg-red-50 text-red-700 hover:bg-red-100"
                         }`}
                     >
-                        Expired
+                        {t("expiry.expired", "Expired")}
                     </button>
 
                     <button
@@ -335,7 +337,7 @@ function ExpiryManagement() {
                                 : "bg-yellow-50 text-yellow-700 hover:bg-yellow-100"
                         }`}
                     >
-                        Expiring Soon
+                        {t("expiry.expiringSoon", "Expiring Soon")}
                     </button>
 
                     <button
@@ -346,7 +348,7 @@ function ExpiryManagement() {
                                 : "bg-green-50 text-green-700 hover:bg-green-100"
                         }`}
                     >
-                        Fresh
+                        {t("expiry.fresh", "Fresh")}
                     </button>
 
                 </div>
@@ -361,15 +363,11 @@ function ExpiryManagement() {
                 <div className="p-5 border-b">
 
                     <h2 className="text-lg font-semibold">
-                        Expiry Details
+                        {t("expiry.details", "Expiry Details")}
                     </h2>
 
                     <p className="text-sm text-gray-500 mt-1">
-                        {filteredBatches.length} batch
-                        {filteredBatches.length !== 1
-                            ? "es"
-                            : ""}{" "}
-                        found
+                        {t("expiry.batchesFound", { count: filteredBatches.length })}
                     </p>
 
                 </div>
@@ -378,7 +376,7 @@ function ExpiryManagement() {
                 {loading ? (
 
                     <div className="p-10 text-center text-gray-500">
-                        Loading expiry information...
+                        {t("expiry.loading", "Loading expiry information...")}
                     </div>
 
                 ) : filteredBatches.length === 0 ? (
@@ -386,7 +384,7 @@ function ExpiryManagement() {
                     <div className="p-10 text-center">
 
                         <p className="text-gray-500">
-                            No inventory batches found for this filter.
+                            {t("expiry.noBatches", "No inventory batches found for this filter.")}
                         </p>
 
                     </div>
@@ -402,31 +400,31 @@ function ExpiryManagement() {
                                 <tr>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Product
+                                        {t("expiry.productName", "Product")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Batch
+                                        {t("expiry.batch", "Batch")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Remaining Qty
+                                        {t("expiry.remainingQty", "Remaining Qty")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Expiry Date
+                                        {t("expiry.expiryDate", "Expiry Date")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Days Remaining
+                                        {t("expiry.daysRemainingTitle", "Days Remaining")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Status
+                                        {t("expiry.status", "Status")}
                                     </th>
 
                                     <th className="text-left p-4 font-medium text-gray-600">
-                                        Action
+                                        {t("expiry.action", "Action")}
                                     </th>
 
                                 </tr>
@@ -538,7 +536,7 @@ function ExpiryManagement() {
                                                     }
                                                     className="text-sm px-3 py-2 border rounded-lg hover:bg-gray-100"
                                                 >
-                                                    View
+                                                    {t("expiry.view", "View")}
                                                 </button>
 
                                             </td>

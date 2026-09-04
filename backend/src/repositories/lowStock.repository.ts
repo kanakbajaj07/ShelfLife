@@ -9,10 +9,11 @@ class LowStockRepository {
             SELECT
                 p.id AS product_id,
                 p.name AS product_name,
-
+                p.reorder_point,
                 ib.id AS batch_id,
                 ib.batch_number,
                 ib.remaining_quantity,
+                ib.initial_quantity,
                 ib.expiry_date
 
             FROM inventory_batches ib
@@ -20,7 +21,7 @@ class LowStockRepository {
             INNER JOIN products p
                 ON ib.product_id = p.id
 
-            WHERE ib.remaining_quantity <= 10
+            WHERE ib.remaining_quantity <= p.reorder_point
             AND ib.status = 'IN_STOCK'
             AND ib.store_id = $1
 

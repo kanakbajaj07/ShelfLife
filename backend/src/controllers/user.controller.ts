@@ -82,6 +82,32 @@ class UserController {
         }
     );
 
+    // Update phone number
+    updatePhone = asyncHandler(
+        async (req: any, res: Response) => {
+            const { phone } = req.body;
+            
+            // Allow empty phone string to remove phone number
+            if (phone === undefined) {
+                return res.status(400).json(
+                    new ApiResponse("Phone number is required (can be empty string)", null)
+                );
+            }
+
+            const user = await userService.getUserByFirebaseUid(req.user.firebase_uid);
+            
+            // We need to import userRepository to update directly, or add it to userService
+            // Let's require the repository here since it's a simple update
+            const { default: userRepository } = require("../repositories/user.repository");
+            
+            const updatedUser = await userRepository.updatePhone(user.id, phone);
+
+            res.status(200).json(
+                new ApiResponse("Phone number updated successfully", updatedUser)
+            );
+        }
+    );
+
 }
 
 

@@ -1,61 +1,63 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 function Sidebar() {
     const { dbUser } = useAuth();
+    const { t } = useTranslation();
 
     const menuItems = [
         {
-            name: "Dashboard",
+            name: t("sidebar.dashboard"),
             path: "/dashboard",
         },
         {
-            name: "Products",
+            name: t("sidebar.products"),
             path: "/products",
         },
         {
-            name: "Inventory",
+            name: t("sidebar.inventory"),
             path: "/inventory",
         },
         {
-            name: "Expiry Management",
+            name: t("sidebar.expiryManagement"),
             path: "/expiry",
         },
         {
-            name: "Purchase Orders",
+            name: t("sidebar.purchaseOrders"),
             path: "/purchase-orders",
         },
         {
-            name: "Sales",
+            name: t("sidebar.sales"),
             path: "/sales",
         },
         {
-            name: "Waste",
+            name: t("sidebar.waste"),
             path: "/waste",
         },
         {
-            name: "Reports",
+            name: t("sidebar.reports"),
             path: "/reports",
         },
     ];
 
     if (dbUser?.role_name === "Owner" || dbUser?.role_name === "Manager") {
         menuItems.push({
-            name: "Forecast",
+            name: t("sidebar.forecast"),
             path: "/forecast",
         });
     }
 
     if (dbUser?.role_name === "Owner") {
         menuItems.push({
-            name: "Store Settings",
+            name: t("sidebar.storeSettings"),
             path: "/store-settings",
         });
     }
 
     if (dbUser?.role_name === "Owner") {
         menuItems.push({
-            name: "Team Management",
+            name: t("sidebar.teamManagement"),
             path: "/team",
         });
     }
@@ -63,9 +65,13 @@ function Sidebar() {
     return (
         <aside className="w-64 min-h-screen bg-gray-900 text-white p-5">
 
-            <h1 className="text-2xl font-bold mb-8">
-                ShelfLife
-            </h1>
+            <div className="mb-8">
+                <img 
+                    src="/logo_light.png" 
+                    alt="ShelfLife" 
+                    className="w-32 md:w-40 h-auto object-contain" 
+                />
+            </div>
 
             <nav className="space-y-2">
 

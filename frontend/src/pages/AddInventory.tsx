@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { createInventoryBatch } from "../api/inventoryApi";
 import { getAllProducts } from "../api/productApi";
+import { useTranslation } from "react-i18next";
 
 function AddInventory() {
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
 
@@ -110,11 +112,11 @@ function AddInventory() {
         <div className="max-w-3xl">
 
             <h1 className="text-2xl font-bold">
-                Add Inventory
+                {t("inventory.addInventory", "Add Inventory")}
             </h1>
 
             <p className="text-gray-500 mt-1">
-                Add a new inventory batch
+                {t("inventory.addInventoryDesc", "Add a new inventory batch")}
             </p>
 
             {error && (
@@ -133,7 +135,7 @@ function AddInventory() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Product
+                        {t("inventory.productName", "Product")}
                     </label>
 
                     <select
@@ -143,7 +145,7 @@ function AddInventory() {
                         className="w-full border rounded-lg px-4 py-2 bg-white"
                         required
                     >
-                        <option value="" disabled>Select a product</option>
+                        <option value="" disabled>{t("inventory.selectProduct", "Select a product")}</option>
                         {products.map((product) => (
                             <option key={product.id} value={product.id}>
                                 {product.name} (SKU: {product.sku})
@@ -159,7 +161,7 @@ function AddInventory() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Batch Number
+                        {t("inventory.batch", "Batch Number")}
                     </label>
 
                     <input
@@ -171,7 +173,7 @@ function AddInventory() {
                         onChange={
                             handleChange
                         }
-                        placeholder="e.g. MILK-BATCH-001"
+                        placeholder={t("inventory.egBatch", "e.g. MILK-BATCH-001")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -184,7 +186,7 @@ function AddInventory() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Quantity
+                        {t("inventory.quantity", "Quantity")}
                     </label>
 
                     <input
@@ -196,7 +198,7 @@ function AddInventory() {
                         onChange={
                             handleChange
                         }
-                        placeholder="e.g. 100"
+                        placeholder={t("inventory.egQuantity", "e.g. 100")}
                         className="w-full border rounded-lg px-4 py-2"
                         required
                     />
@@ -209,7 +211,7 @@ function AddInventory() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Purchase Date
+                        {t("inventory.purchaseDate", "Purchase Date")}
                     </label>
 
                     <input
@@ -233,7 +235,7 @@ function AddInventory() {
                 <div>
 
                     <label className="block mb-2 font-medium">
-                        Expiry Date
+                        {t("inventory.expiryDate", "Expiry Date")}
                     </label>
 
                     <input
@@ -260,7 +262,7 @@ function AddInventory() {
                         type="submit"
                         className="px-5 py-2 bg-black text-white rounded-lg"
                     >
-                        Create Inventory
+                        {t("inventory.createInventory", "Create Inventory")}
                     </button>
 
 
@@ -271,7 +273,7 @@ function AddInventory() {
                         }
                         className="px-5 py-2 border rounded-lg"
                     >
-                        Cancel
+                        {t("inventory.cancel", "Cancel")}
                     </button>
 
                 </div>

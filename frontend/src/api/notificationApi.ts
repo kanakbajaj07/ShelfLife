@@ -29,5 +29,25 @@ export const notificationApi = {
     getNotificationById: async (id: string): Promise<{ success: boolean; data: AppNotification }> => {
         const response = await apiClient.get(`/notifications/${id}`);
         return response.data;
+    },
+
+    getVapidPublicKey: async (): Promise<{ publicKey: string }> => {
+        const response = await apiClient.get("/notifications/push/vapid-public-key");
+        return response.data;
+    },
+
+    subscribeToPush: async (subscription: PushSubscription): Promise<{ message: string }> => {
+        const response = await apiClient.post("/notifications/push/subscribe", { subscription });
+        return response.data;
+    },
+
+    unsubscribeFromPush: async (endpoint: string): Promise<{ message: string }> => {
+        const response = await apiClient.post("/notifications/push/unsubscribe", { endpoint });
+        return response.data;
+    },
+
+    testPush: async (): Promise<{ message: string }> => {
+        const response = await apiClient.post("/notifications/push/test-push");
+        return response.data;
     }
 };

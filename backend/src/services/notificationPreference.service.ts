@@ -15,6 +15,7 @@ class NotificationPreferenceService {
         // If no record exists yet, return default logical values
         if (!preferences) {
             return {
+                push_enabled: true,
                 low_stock_alerts: true,
                 out_of_stock_alerts: true,
                 expiry_alerts: true,
@@ -23,6 +24,7 @@ class NotificationPreferenceService {
         }
 
         return {
+            push_enabled: preferences.push_enabled ?? true,
             low_stock_alerts: preferences.low_stock_alerts,
             out_of_stock_alerts: preferences.out_of_stock_alerts,
             expiry_alerts: preferences.expiry_alerts,
@@ -42,7 +44,8 @@ class NotificationPreferenceService {
             !validateBoolean(data.low_stock_alerts) ||
             !validateBoolean(data.out_of_stock_alerts) ||
             !validateBoolean(data.expiry_alerts) ||
-            !validateBoolean(data.reorder_alerts)
+            !validateBoolean(data.reorder_alerts) ||
+            (data.push_enabled !== undefined && !validateBoolean(data.push_enabled))
         ) {
             throw new AppError("Invalid preference values. Must be boolean.", 400);
         }
@@ -54,6 +57,7 @@ class NotificationPreferenceService {
         );
 
         return {
+            push_enabled: updated.push_enabled ?? true,
             low_stock_alerts: updated.low_stock_alerts,
             out_of_stock_alerts: updated.out_of_stock_alerts,
             expiry_alerts: updated.expiry_alerts,

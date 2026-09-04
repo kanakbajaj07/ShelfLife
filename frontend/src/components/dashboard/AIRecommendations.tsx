@@ -8,6 +8,7 @@ import {
     getExpiryStatus,
     getDaysRemaining,
 } from "../../utils/expiryUtils";
+import { useTranslation } from "react-i18next";
 
 
 interface InventoryBatch {
@@ -47,6 +48,8 @@ interface Recommendation {
 
 
 function AIRecommendations() {
+    const { t } = useTranslation();
+
 
     const { dbUser } = useAuth();
 
@@ -142,10 +145,10 @@ function AIRecommendations() {
                                     "EXPIRED",
 
                                 title:
-                                    `Remove ${productName}`,
+                                    `${t("dashboard.remove")} ${productName}`,
 
                                 message:
-                                    `${productName} has expired. Remove this batch from active inventory.`,
+                                    `${productName} ${t("dashboard.hasExpired")}`,
 
                                 priority:
                                     "HIGH",
@@ -177,13 +180,10 @@ function AIRecommendations() {
                                     "EXPIRY",
 
                                 title:
-                                    `Discount ${productName}`,
+                                    `${t("dashboard.discount")} ${productName}`,
 
                                 message:
-                                    `${productName} expires in ${daysRemaining} ${daysRemaining === 1
-                                        ? "day"
-                                        : "days"
-                                    }. Consider offering a discount.`,
+                                    `${productName} ${t("dashboard.expiresIn")} ${daysRemaining} ${daysRemaining === 1 ? t("dashboard.daySingular") : t("dashboard.daysPlural")}. ${t("dashboard.considerDiscount")}`,
 
                                 priority:
                                     "HIGH",
@@ -216,10 +216,10 @@ function AIRecommendations() {
                                     "LOW_STOCK",
 
                                 title:
-                                    `Reorder ${productName}`,
+                                    `${t("dashboard.reorder")} ${productName}`,
 
                                 message:
-                                    `Only ${batch.remaining_quantity} units remain. Consider creating a purchase order.`,
+                                    `${batch.remaining_quantity} ${t("dashboard.unitsRemain")}`,
 
                                 priority:
                                     "MEDIUM",
@@ -293,7 +293,7 @@ function AIRecommendations() {
                 );
 
                 setError(
-                    "Unable to generate recommendations."
+                    t("dashboard.unableToGenerate")
                 );
 
             } finally {
@@ -366,13 +366,13 @@ function AIRecommendations() {
 
                     <h3 className="text-lg font-medium text-blue-800">
 
-                        AI Recommendations
+                        {t("dashboard.aiRecommendations")}
 
                     </h3>
 
                     <p className="text-xs text-gray-500 mt-1">
 
-                        Inventory-based suggestions
+                        {t("dashboard.aiRecommendationsDesc")}
 
                     </p>
 
@@ -387,7 +387,7 @@ function AIRecommendations() {
 
                 <p className="text-gray-500 text-sm">
 
-                    Analyzing inventory...
+                    {t("dashboard.analyzingInventory")}
 
                 </p>
 
@@ -418,13 +418,13 @@ function AIRecommendations() {
 
                         <p className="text-green-600 text-sm font-medium">
 
-                            ✓ No recommendations right now.
+                            ✓ {t("dashboard.noRecommendations")}
 
                         </p>
 
                         <p className="text-gray-500 text-xs mt-1">
 
-                            Your inventory currently looks healthy.
+                            {t("dashboard.inventoryHealthy")}
 
                         </p>
 
@@ -485,9 +485,7 @@ function AIRecommendations() {
                                                     )}`}
                                                 >
 
-                                                    {
-                                                        recommendation.priority
-                                                    }
+                                                    {t(`dashboard.${recommendation.priority.toLowerCase()}`)}
 
                                                 </span>
 
@@ -512,7 +510,7 @@ function AIRecommendations() {
                                                 className="text-xs text-blue-600 hover:underline mt-2"
                                             >
 
-                                                View Inventory
+                                                {t("dashboard.viewInventory")}
 
                                             </button>
 

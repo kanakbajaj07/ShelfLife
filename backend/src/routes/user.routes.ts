@@ -33,5 +33,11 @@ router.post(
     userController.syncUser
 );
 
+// Update user phone number
+router.put(
+    "/me/phone",
+    authenticate,
+    userController.updatePhone
+);
 
 export default router;

@@ -8,6 +8,7 @@ import {
     getExpiryStatus,
     getDaysRemaining,
 } from "../../utils/expiryUtils";
+import { useTranslation } from "react-i18next";
 
 
 interface InventoryBatch {
@@ -22,6 +23,8 @@ interface InventoryBatch {
 
 
 function ExpiringProducts() {
+    const { t } = useTranslation();
+
 
     const { dbUser } = useAuth();
     const navigate = useNavigate();
@@ -103,7 +106,7 @@ function ExpiringProducts() {
                 );
 
                 setError(
-                    "Failed to load expiry alerts."
+                    t("dashboard.failedToLoadExpiryAlerts")
                 );
 
             } finally {
@@ -120,42 +123,30 @@ function ExpiringProducts() {
     }, [dbUser?.store_id]);
 
 
-    const getStatusBadge = (
-        expiryDate: string
-    ) => {
-
-        const status =
-            getExpiryStatus(expiryDate);
-
+    const getStatusBadge = (expiryDate: string) => {
+        const status = getExpiryStatus(expiryDate);
 
         if (status === "EXPIRED") {
-
             return (
                 <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700">
-                    Expired
+                    {t("dashboard.expiredBadge")}
                 </span>
             );
-
         }
-
 
         if (status === "EXPIRING_SOON") {
-
             return (
                 <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-yellow-100 text-yellow-700">
-                    Expiring Soon
+                    {t("dashboard.expiringSoonBadge")}
                 </span>
             );
-
         }
-
 
         return (
             <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-green-100 text-green-700">
-                Fresh
+                {t("dashboard.freshBadge")}
             </span>
         );
-
     };
 
 
@@ -171,9 +162,9 @@ function ExpiringProducts() {
 
             return (
                 <span className="text-red-600">
-                    Expired{" "}
+                    {t("dashboard.expiredBadge")} 
                     {Math.abs(daysRemaining)}{" "}
-                    days ago
+                    {t("dashboard.daysAgo")}
                 </span>
             );
 
@@ -184,7 +175,7 @@ function ExpiringProducts() {
 
             return (
                 <span className="text-red-600">
-                    Expires today
+                    {t("dashboard.expiresToday")}
                 </span>
             );
 
@@ -193,7 +184,7 @@ function ExpiringProducts() {
 
         return (
             <span className="text-yellow-600">
-                {daysRemaining} days left
+                {daysRemaining} {t("dashboard.daysLeft")}
             </span>
         );
 
@@ -201,50 +192,33 @@ function ExpiringProducts() {
 
 
     return (
-
         <div className="bg-white border rounded-xl p-5">
-
             {/* Header */}
-
             <div className="flex items-center justify-between mb-5">
-
                 <div>
-
                     <h2 className="text-lg font-semibold">
-                        Expiring Products
+                        {t("dashboard.expiringProductsTitle")}
                     </h2>
-
                     <p className="text-sm text-gray-500 mt-1">
-                        Products that need your attention
+                        {t("dashboard.expiringProductsDesc")}
                     </p>
-
                 </div>
-
 
                 <button
-                    onClick={() =>
-                        navigate("/expiry")
-                    }
+                    onClick={() => navigate("/expiry")}
                     className="text-sm text-blue-600 hover:underline"
                 >
-                    View All
+                    {t("dashboard.viewAll")}
                 </button>
-
             </div>
 
-
             {/* Loading */}
-
             {loading && (
-
                 <div className="py-8 text-center">
-
                     <p className="text-gray-500">
-                        Loading expiry alerts...
+                        {t("dashboard.loadingExpiryAlerts")}
                     </p>
-
                 </div>
-
             )}
 
 
@@ -272,11 +246,11 @@ function ExpiringProducts() {
                     <div className="py-8 text-center">
 
                         <p className="text-green-600 font-medium">
-                            No expiry alerts 🎉
+                            {t("dashboard.noExpiryAlerts")}
                         </p>
 
                         <p className="text-sm text-gray-500 mt-1">
-                            No products are expired or expiring soon.
+                            {t("dashboard.noProductsExpired")}
                         </p>
 
                     </div>
@@ -316,7 +290,7 @@ function ExpiringProducts() {
 
                                             <p className="text-xs text-gray-500 mt-1">
 
-                                                Batch:{" "}
+                                                {t("dashboard.batchLabel")} 
                                                 {product.batch_number}
 
                                             </p>
@@ -326,7 +300,7 @@ function ExpiringProducts() {
 
                                         <p className="text-xs text-gray-500 mt-1">
 
-                                            Remaining:{" "}
+                                            {t("dashboard.remainingLabel")} 
                                             {product.remaining_quantity}
 
                                         </p>
@@ -334,7 +308,7 @@ function ExpiringProducts() {
 
                                         <p className="text-xs mt-1">
 
-                                            Expiry:{" "}
+                                            {t("dashboard.expiryLabel")} 
                                             {new Date(
                                                 product.expiry_date
                                             ).toLocaleDateString()}
@@ -362,44 +336,27 @@ function ExpiringProducts() {
 
 
                                         <button
-                                            onClick={() =>
-                                                navigate(
-                                                    `/inventory/${product.id}`
-                                                )
-                                            }
+                                            onClick={() => navigate("/inventory")}
                                             className="text-xs border px-3 py-1 rounded-md hover:bg-gray-100"
                                         >
-                                            View
+                                            {t("dashboard.viewButton")}
                                         </button>
-
                                     </div>
-
                                 </div>
-
                             )
                         )}
-
                     </div>
-
                 )}
-
 
             {/* Manage Expiry */}
-
-            {!loading &&
-                !error &&
-                products.length > 0 && (
-
-                    <button
-                        onClick={() =>
-                            navigate("/expiry")
-                        }
-                        className="w-full mt-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50"
-                    >
-                        Manage Expiry
-                    </button>
-
-                )}
+            {!loading && !error && products.length > 0 && (
+                <button
+                    onClick={() => navigate("/expiry")}
+                    className="w-full mt-4 py-2 border rounded-lg text-sm font-medium hover:bg-gray-50"
+                >
+                    {t("dashboard.manageExpiryButton")}
+                </button>
+            )}
 
         </div>
 

@@ -23,12 +23,14 @@ class NotificationPreferenceRepository {
             INSERT INTO notification_preferences (
                 user_id, 
                 store_id, 
+                push_enabled,
                 low_stock_alerts, 
                 out_of_stock_alerts, 
                 expiry_alerts, 
                 reorder_alerts
-            ) VALUES ($1, $2, $3, $4, $5, $6)
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7)
             ON CONFLICT (user_id, store_id) DO UPDATE SET
+                push_enabled = EXCLUDED.push_enabled,
                 low_stock_alerts = EXCLUDED.low_stock_alerts,
                 out_of_stock_alerts = EXCLUDED.out_of_stock_alerts,
                 expiry_alerts = EXCLUDED.expiry_alerts,
@@ -41,6 +43,7 @@ class NotificationPreferenceRepository {
         const values = [
             user_id,
             store_id,
+            data.push_enabled ?? true,
             data.low_stock_alerts ?? true,
             data.out_of_stock_alerts ?? true,
             data.expiry_alerts ?? true,

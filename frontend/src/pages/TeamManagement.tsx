@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import type { TeamMember } from "../api/teamApi";
 import teamApi from "../api/teamApi";
+import { useTranslation } from "react-i18next";
 
 function TeamManagement() {
+    const { t } = useTranslation();
     const [team, setTeam] = useState<TeamMember[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -76,7 +78,7 @@ function TeamManagement() {
     };
 
     const handleRemove = async (id: string, name: string) => {
-        if (!window.confirm(`Are you sure you want to remove ${name}?`)) return;
+        if (!window.confirm(`${t("team.confirmRemoveText", "Are you sure you want to remove ")}${name}?`)) return;
 
         try {
             await teamApi.removeTeamMember(id);
@@ -87,23 +89,23 @@ function TeamManagement() {
     };
 
     if (loading) {
-        return <div className="p-6">Loading team members...</div>;
+        return <div className="p-6">{t("team.loadingTeam", "Loading team members...")}</div>;
     }
 
     return (
         <div className="space-y-6 p-6 max-w-6xl mx-auto">
             <div className="flex justify-between items-center">
                 <div>
-                    <h1 className="text-2xl font-semibold">Team Management</h1>
+                    <h1 className="text-2xl font-semibold">{t("team.teamManagementTitle", "Team Management")}</h1>
                     <p className="text-gray-500 mt-1">
-                        Manage the employees and managers working in your store.
+                        {t("team.teamManagementDesc", "Manage the employees and managers working in your store.")}
                     </p>
                 </div>
                 <button
                     onClick={openAddModal}
                     className="bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800 transition"
                 >
-                    + Add Team Member
+                    {t("team.addTeamMemberBtn", "+ Add Team Member")}
                 </button>
             </div>
 
@@ -118,19 +120,19 @@ function TeamManagement() {
                     <thead className="bg-gray-50">
                         <tr>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Name
+                                {t("team.nameLabel", "Name")}
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Email
+                                {t("team.emailLabel", "Email")}
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Role
+                                {t("team.roleLabel", "Role")}
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Status
+                                {t("team.statusLabel", "Status")}
                             </th>
                             <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Actions
+                                {t("team.actionsLabel", "Actions")}
                             </th>
                         </tr>
                     </thead>
@@ -138,7 +140,7 @@ function TeamManagement() {
                         {team.length === 0 ? (
                             <tr>
                                 <td colSpan={5} className="px-6 py-4 text-center text-gray-500">
-                                    No team members found.
+                                    {t("team.noTeamMembers", "No team members found.")}
                                 </td>
                             </tr>
                         ) : (
@@ -165,8 +167,8 @@ function TeamManagement() {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {member.status === 'PENDING' ? (
-                                            <span className="text-orange-500 font-medium">Pending Invite</span>
-                                        ) : member.is_active ? 'Active' : 'Inactive'}
+                                            <span className="text-orange-500 font-medium">{t("team.pendingInvite", "Pending Invite")}</span>
+                                        ) : member.is_active ? t("team.active", "Active") : t("team.inactive", "Inactive")}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         {member.role_name !== 'Owner' && (
@@ -176,14 +178,14 @@ function TeamManagement() {
                                                         onClick={() => openEditModal(member)}
                                                         className="text-blue-600 hover:text-blue-900 mr-4"
                                                     >
-                                                        Edit
+                                                        {t("team.editBtn", "Edit")}
                                                     </button>
                                                 )}
                                                 <button
                                                     onClick={() => handleRemove(member.id, member.status === 'PENDING' ? member.email : member.display_name)}
                                                     className="text-red-600 hover:text-red-900"
                                                 >
-                                                    {member.status === 'PENDING' ? 'Cancel Invite' : 'Remove'}
+                                                    {member.status === 'PENDING' ? t("team.cancelInviteBtn", "Cancel Invite") : t("team.removeBtn", "Remove")}
                                                 </button>
                                             </>
                                         )}
@@ -200,11 +202,11 @@ function TeamManagement() {
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg w-full max-w-md p-6">
                         <h2 className="text-xl font-bold mb-4">
-                            {isEditMode ? "Edit Team Member" : "Add Team Member"}
+                            {isEditMode ? t("team.editTeamMemberModalTitle", "Edit Team Member") : t("team.addTeamMemberModalTitle", "Add Team Member")}
                         </h2>
                         <form onSubmit={handleSave} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium mb-1">Email</label>
+                                <label className="block text-sm font-medium mb-1">{t("team.emailLabel", "Email")}</label>
                                 <input
                                     type="email"
                                     value={email}
@@ -215,7 +217,7 @@ function TeamManagement() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-medium mb-1">Role</label>
+                                <label className="block text-sm font-medium mb-1">{t("team.roleLabel", "Role")}</label>
                                 <select
                                     value={role}
                                     onChange={(e) => setRole(e.target.value)}
@@ -237,14 +239,14 @@ function TeamManagement() {
                                     onClick={closeModal}
                                     className="px-4 py-2 border rounded hover:bg-gray-50"
                                 >
-                                    Cancel
+                                    {t("team.cancelBtn", "Cancel")}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
                                     className="px-4 py-2 bg-black text-white rounded hover:bg-gray-800 disabled:opacity-50"
                                 >
-                                    {saving ? "Saving..." : (isEditMode ? "Update" : "Add")}
+                                    {saving ? t("team.saving", "Saving...") : (isEditMode ? t("team.updateBtn", "Update") : t("team.addBtn", "Add"))}
                                 </button>
                             </div>
                         </form>

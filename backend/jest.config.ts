@@ -13,6 +13,9 @@ const config: Config.InitialOptions = {
     '^.+\\.ts$': 'ts-jest',
   },
   testMatch: ['<rootDir>/src/tests/**/*.test.ts'],
+  transformIgnorePatterns: [
+    "node_modules/(?!(jose|firebase-admin)/)"
+  ],
 };
 
 export default config;

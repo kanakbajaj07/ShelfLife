@@ -3,8 +3,10 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { getAllInventory } from "../api/inventoryApi";
 import { createWasteRecord } from "../api/wasteApi";
+import { useTranslation } from "react-i18next";
 
 function AddWaste() {
+    const { t } = useTranslation();
     const { dbUser } = useAuth();
     const navigate = useNavigate();
 
@@ -54,7 +56,7 @@ function AddWaste() {
         if (!storeId) return;
 
         if (!formData.batch_id || !formData.quantity || !formData.reason) {
-            alert("Please fill in all required fields.");
+            alert(t("waste.fillRequired", "Please fill in all required fields."));
             return;
         }
 
@@ -71,7 +73,7 @@ function AddWaste() {
             navigate("/waste");
         } catch (error) {
             console.error("Failed to create waste record:", error);
-            alert("Failed to record waste. Please check the quantities and try again.");
+            alert(t("waste.failedRecord", "Failed to record waste. Please check the quantities and try again."));
         } finally {
             setSubmitting(false);
         }
@@ -81,14 +83,14 @@ function AddWaste() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-3xl font-bold">Add Waste Record</h1>
-                    <p className="text-gray-500 mt-1">Record disposed or expired inventory</p>
+                    <h1 className="text-3xl font-bold">{t("waste.addWaste", "Add Waste Record")}</h1>
+                    <p className="text-gray-500 mt-1">{t("waste.addWasteDesc", "Record disposed or expired inventory")}</p>
                 </div>
                 <button
                     onClick={() => navigate("/waste")}
                     className="px-4 py-2 border rounded-lg hover:bg-gray-100"
                 >
-                    ← Back to Waste
+                    &larr; {t("waste.backToWaste", "Back to Waste")}
                 </button>
             </div>
             
@@ -97,7 +99,7 @@ function AddWaste() {
                     
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Inventory Batch <span className="text-red-500">*</span>
+                            {t("waste.inventoryBatch", "Inventory Batch")} <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="batch_id"
@@ -107,12 +109,12 @@ function AddWaste() {
                             disabled={loadingBatches}
                             className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-black"
                         >
-                            <option value="">Select a batch...</option>
+                            <option value="">{t("waste.selectBatch", "Select a batch...")}</option>
                             {batches.map(batch => (
                                 <option key={batch.id} value={batch.id}>
-                                    {batch.product_id || batch.product?.name || "Unknown Product"} 
-                                    {" - "} Batch {batch.batch_number} 
-                                    {" "} ({batch.remaining_quantity} remaining)
+                                    {batch.product_id || batch.product?.name || t("waste.unknownProduct", "Unknown Product")} 
+                                    {" - "} {t("waste.batch", "Batch")} {batch.batch_number} 
+                                    {" "} ({batch.remaining_quantity} {t("waste.remaining", "remaining")})
                                 </option>
                             ))}
                         </select>
@@ -121,7 +123,7 @@ function AddWaste() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Quantity Wasted <span className="text-red-500">*</span>
+                                {t("waste.quantityWasted", "Quantity Wasted")} <span className="text-red-500">*</span>
                             </label>
                             <input
                                 type="number"
@@ -138,7 +140,7 @@ function AddWaste() {
 
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Estimated Cost Loss (₹)
+                                {t("waste.costLossInput", "Estimated Cost Loss (₹)")}
                             </label>
                             <input
                                 type="number"
@@ -155,7 +157,7 @@ function AddWaste() {
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Reason <span className="text-red-500">*</span>
+                            {t("waste.reasonInput", "Reason")} <span className="text-red-500">*</span>
                         </label>
                         <select
                             name="reason"
@@ -164,18 +166,18 @@ function AddWaste() {
                             required
                             className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-black"
                         >
-                            <option value="EXPIRED">Expired</option>
-                            <option value="DAMAGED">Damaged</option>
-                            <option value="STOLEN">Stolen</option>
-                            <option value="LOST">Lost</option>
-                            <option value="QUALITY_ISSUE">Quality Issue</option>
-                            <option value="OTHER">Other</option>
+                            <option value="EXPIRED">{t("waste.expired", "Expired")}</option>
+                            <option value="DAMAGED">{t("waste.damaged", "Damaged")}</option>
+                            <option value="STOLEN">{t("waste.stolen", "Stolen")}</option>
+                            <option value="LOST">{t("waste.lost", "Lost")}</option>
+                            <option value="QUALITY_ISSUE">{t("waste.qualityIssue", "Quality Issue")}</option>
+                            <option value="OTHER">{t("waste.other", "Other")}</option>
                         </select>
                     </div>
 
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Additional Notes
+                            {t("waste.additionalNotes", "Additional Notes")}
                         </label>
                         <textarea
                             name="notes"
@@ -183,7 +185,7 @@ function AddWaste() {
                             onChange={handleChange}
                             rows={3}
                             className="w-full border rounded-lg p-3 outline-none focus:ring-2 focus:ring-black"
-                            placeholder="Add any extra details..."
+                            placeholder={t("waste.extraDetails", "Add any extra details...")}
                         ></textarea>
                     </div>
 
@@ -193,14 +195,14 @@ function AddWaste() {
                             onClick={() => navigate("/waste")}
                             className="px-6 py-3 border rounded-lg mr-4 hover:bg-gray-50 font-medium"
                         >
-                            Cancel
+                            {t("waste.cancel", "Cancel")}
                         </button>
                         <button
                             type="submit"
                             disabled={submitting}
                             className="px-6 py-3 bg-black text-white rounded-lg hover:bg-gray-800 font-medium disabled:bg-gray-400"
                         >
-                            {submitting ? "Saving..." : "Record Waste"}
+                            {submitting ? t("waste.saving", "Saving...") : t("waste.recordWaste", "Record Waste")}
                         </button>
                     </div>
                 </form>

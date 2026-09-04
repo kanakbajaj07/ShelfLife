@@ -3,8 +3,10 @@ import { notificationApi } from "../api/notificationApi";
 import type { AppNotification } from "../types/notification";
 import { getNotificationRoute, getRelativeTime, getPriorityIcon } from "../utils/notificationUtils";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function Notifications() {
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const [notifications, setNotifications] = useState<AppNotification[]>([]);
     const [isLoading, setIsLoading] = useState(true);
@@ -43,10 +45,20 @@ export default function Notifications() {
         try {
             await notificationApi.markAllAsRead();
             setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+            window.dispatchEvent(new Event("notificationsMarkedAsRead"));
         } catch (err) {
             console.error("Failed to mark all as read:", err);
         }
     };
+
+    useEffect(() => {
+        const handleMarkedAsRead = () => {
+            setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+        };
+
+        window.addEventListener("notificationsMarkedAsRead", handleMarkedAsRead);
+        return () => window.removeEventListener("notificationsMarkedAsRead", handleMarkedAsRead);
+    }, []);
 
     const handleNotificationClick = async (notification: AppNotification) => {
         if (!notification.is_read) {
@@ -69,12 +81,12 @@ export default function Notifications() {
     return (
         <div className="max-w-4xl mx-auto py-8">
             <div className="flex justify-between items-center mb-6">
-                <h1 className="text-2xl font-bold">Notifications</h1>
+                <h1 className="text-2xl font-bold">{t("notifications.title", "Notifications")}</h1>
                 <button 
                     onClick={handleMarkAllRead}
                     className="text-sm px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-md"
                 >
-                    Mark all as read
+                    {t("notifications.markAllRead", "Mark all as read")}
                 </button>
             </div>
 
@@ -83,7 +95,7 @@ export default function Notifications() {
             <div className="bg-white shadow rounded-lg overflow-hidden border border-gray-200">
                 {notifications.length === 0 && !isLoading && (
                     <div className="p-8 text-center text-gray-500">
-                        No notifications yet.
+                        {t("notifications.noNotifications", "No notifications yet.")}
                     </div>
                 )}
                 
@@ -125,14 +137,14 @@ export default function Notifications() {
                         onClick={() => loadNotifications(page + 1)}
                         className="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50"
                     >
-                        Load More
+                        {t("notifications.loadMore", "Load More")}
                     </button>
                 </div>
             )}
             
             {isLoading && (
                 <div className="p-4 text-center text-gray-500">
-                    Loading...
+                    {t("notifications.loading", "Loading...")}
                 </div>
             )}
         </div>

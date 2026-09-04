@@ -494,3 +494,31 @@ CREATE TABLE IF NOT EXISTS waste_records (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- INDEXES
+
+-- Optimizes findAvailableBatches() which uses product_id, store_id, remaining_quantity, status
+CREATE INDEX IF NOT EXISTS idx_inventory_batches_store_product ON inventory_batches(store_id, product_id, status);
+
+-- Optimizes dashboard and report queries filtering by store and date
+CREATE INDEX IF NOT EXISTS idx_sales_store_date ON sales(store_id, sale_date);
+
+-- Optimizes getSaleById which fetches items by sale_id (Foreign keys are not automatically indexed)
+CREATE INDEX IF NOT EXISTS idx_sale_items_sale_id ON sale_items(sale_id);
+
+-- Optimizes reports and dashboard filtering by store and order_date
+CREATE INDEX IF NOT EXISTS idx_purchase_orders_store_date ON purchase_orders(store_id, order_date);
+
+-- Optimizes fetching items for a specific purchase order
+CREATE INDEX IF NOT EXISTS idx_po_items_po_id ON purchase_order_items(purchase_order_id);
+
+-- Optimizes reports and dashboard filtering by store and disposed_at date
+CREATE INDEX IF NOT EXISTS idx_waste_records_store_date ON waste_records(store_id, disposed_at);
+
+-- Optimizes fetching user notifications ordered by date
+CREATE INDEX IF NOT EXISTS idx_notifications_user_store_created ON notifications(user_id, store_id, created_at DESC);
+
+-- Optimizes counting unread notifications efficiently
+CREATE INDEX IF NOT EXISTS idx_notifications_unread ON notifications(user_id, store_id) WHERE is_read = false;
+
+-- Optimizes fetching history for a specific batch
+CREATE INDEX IF NOT EXISTS idx_stock_movements_batch_id ON stock_movements(batch_id);

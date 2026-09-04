@@ -2,7 +2,6 @@ export interface NotificationPreference {
     id: string;
     user_id: string;
     store_id: string;
-    email_enabled: boolean;
     push_enabled: boolean;
     low_stock_alerts: boolean;
     out_of_stock_alerts: boolean;
@@ -15,6 +14,7 @@ export interface NotificationPreference {
 }
 
 export interface UpdatePreferenceDTO {
+    push_enabled?: boolean;
     low_stock_alerts?: boolean;
     out_of_stock_alerts?: boolean;
     expiry_alerts?: boolean;

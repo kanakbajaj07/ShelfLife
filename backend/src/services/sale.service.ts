@@ -2,6 +2,9 @@ import saleRepository from "../repositories/sale.repository";
 import saleItemRepository from "../repositories/saleItem.repository";
 import inventoryRepository from "../repositories/inventory.repository";
 import stockMovementRepository from "../repositories/stockMovement.repository";
+import productRepository from "../repositories/product.repository";
+import userRepository from "../repositories/user.repository";
+import notificationService from "./notification.service";
 
 import {
     CreateSaleData,
@@ -66,7 +69,9 @@ class SaleService {
             }
         }
 
-        return await withTransaction(async (client) => {
+        const outOfStockProducts: { productId: string; productName: string }[] = [];
+
+        const saleResult = await withTransaction(async (client) => {
 
             const sale = await saleRepository.create(
                 {
@@ -86,7 +91,8 @@ class SaleService {
                 const batches =
                     await inventoryRepository.findAvailableBatches(
                         item.product_id,
-                        data.store_id
+                        data.store_id,
+                        client
                     );
 
                 if (batches.length === 0) {
@@ -95,6 +101,8 @@ class SaleService {
                         400
                     );
                 }
+
+                const totalPreviousQuantity = batches.reduce((sum, b) => sum + Number(b.remaining_quantity), 0);
 
                 for (const batch of batches) {
 
@@ -162,6 +170,14 @@ class SaleService {
                         400
                     );
                 }
+
+                const newTotalQuantity = totalPreviousQuantity - item.quantity;
+                if (totalPreviousQuantity > 0 && newTotalQuantity <= 0) {
+                    const product = await productRepository.findById(item.product_id, data.store_id);
+                    if (product) {
+                        outOfStockProducts.push({ productId: item.product_id, productName: product.name });
+                    }
+                }
             }
 
             const totalAmount =
@@ -182,6 +198,27 @@ class SaleService {
 
             return updatedSale;
         });
+
+        // Trigger notifications asynchronously without blocking the response
+        if (outOfStockProducts.length > 0 && saleResult) {
+            userRepository.findOwnersByStoreId(data.store_id).then(owners => {
+                if (owners && owners.length > 0) {
+                    const owner = owners[0]; // Notify the primary owner of the store
+                    for (const product of outOfStockProducts) {
+                        notificationService.createNotification(owner, {
+                            title: "Product Out of Stock",
+                            message: `${product.productName} is now out of stock.`,
+                            type: "OUT_OF_STOCK",
+                            priority: "HIGH",
+                            reference_id: product.productId,
+                            reference_type: "PRODUCT"
+                        }).catch(err => console.error("[SaleService] Failed to create OUT_OF_STOCK notification:", err.message));
+                    }
+                }
+            }).catch(err => console.error("[SaleService] Failed to fetch owners for notifications:", err.message));
+        }
+
+        return saleResult as any;
     }
 
     async getAllSales(store_id: string) {

@@ -16,7 +16,7 @@ function RoleGuard({ allowedRoles }: RoleGuardProps) {
         return <Navigate to="/login" replace />;
     }
 
-    if (!allowedRoles.includes(dbUser.role_name)) {
+    if (!dbUser.role_name || !allowedRoles.includes(dbUser.role_name)) {
         return <Navigate to="/dashboard" replace />;
     }
 

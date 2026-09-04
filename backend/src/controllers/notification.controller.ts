@@ -15,13 +15,14 @@ class NotificationController {
         const limit = parseInt(req.query.limit as string) || 20;
 
         const notifications = await notificationService.getUserNotifications(req.user, page, limit);
+        const safeNotifications = notifications || [];
 
         res.status(200).json({
             success: true,
-            count: notifications.length,
+            count: safeNotifications.length,
             page,
             limit,
-            data: notifications
+            data: safeNotifications
         });
     });
 

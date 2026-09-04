@@ -6,9 +6,10 @@ import {
     getExpiryStatus,
     getDaysRemaining
 } from "../utils/expiryUtils";
+import { useTranslation } from "react-i18next";
 
 function Inventory() {
-
+    const { t } = useTranslation();
     const navigate = useNavigate();
     const { dbUser } = useAuth();
 
@@ -76,14 +77,12 @@ function Inventory() {
 
         const searchText = search.toLowerCase();
 
-        const matchesSearch =
-            batch.product_name
-                ?.toLowerCase()
-                .includes(searchText) ||
+        const productName = (batch.product_name || batch.product?.name || batch.product_id || "").toLowerCase();
+        const batchNumber = (batch.batch_number || "").toLowerCase();
 
-            batch.batch_number
-                ?.toLowerCase()
-                .includes(searchText);
+        const matchesSearch =
+            productName.includes(searchText) ||
+            batchNumber.includes(searchText);
 
 
         if (!matchesSearch) {
@@ -189,11 +188,11 @@ function Inventory() {
                 <div>
 
                     <h1 className="text-2xl font-bold">
-                        Inventory
+                        {t("inventory.title", "Inventory")}
                     </h1>
 
                     <p className="text-gray-500 mt-1">
-                        Manage inventory batches and expiry dates
+                        {t("inventory.description", "Manage inventory batches and expiry dates")}
                     </p>
 
                 </div>
@@ -204,7 +203,7 @@ function Inventory() {
                         onClick={() => navigate("/inventory/new")}
                         className="px-4 py-2 bg-black text-white rounded-lg hover:bg-gray-800"
                     >
-                        Add Inventory
+                        {t("inventory.addInventory", "Add Inventory")}
                     </button>
                 )}
 
@@ -222,7 +221,7 @@ function Inventory() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Search
+                            {t("inventory.search", "Search")}
                         </label>
 
                         <input
@@ -231,7 +230,7 @@ function Inventory() {
                             onChange={(e) =>
                                 setSearch(e.target.value)
                             }
-                            placeholder="Product Name or Batch..."
+                            placeholder={t("inventory.searchPlaceholder", "Product Name or Batch...")}
                             className="w-full border rounded-lg px-3 py-2"
                         />
 
@@ -243,7 +242,7 @@ function Inventory() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Status
+                            {t("inventory.status", "Status")}
                         </label>
 
                         <select
@@ -255,23 +254,23 @@ function Inventory() {
                         >
 
                             <option value="ALL">
-                                All
+                                {t("inventory.all", "All")}
                             </option>
 
                             <option value="FRESH">
-                                Fresh
+                                {t("inventory.fresh", "Fresh")}
                             </option>
 
                             <option value="EXPIRING_SOON">
-                                Expiring Soon
+                                {t("inventory.expiringSoon", "Expiring Soon")}
                             </option>
 
                             <option value="EXPIRED">
-                                Expired
+                                {t("inventory.expired", "Expired")}
                             </option>
 
                             <option value="OUT_OF_STOCK">
-                                Out of Stock
+                                {t("inventory.outOfStock", "Out of Stock")}
                             </option>
 
                         </select>
@@ -284,7 +283,7 @@ function Inventory() {
                     <div>
 
                         <label className="block text-sm font-medium mb-1">
-                            Expiry
+                            {t("inventory.expiry", "Expiry")}
                         </label>
 
                         <select
@@ -296,19 +295,19 @@ function Inventory() {
                         >
 
                             <option value="ALL">
-                                All
+                                {t("inventory.all", "All")}
                             </option>
 
                             <option value="7_DAYS">
-                                Expiring within 7 days
+                                {t("inventory.expiringWithin7", "Expiring within 7 days")}
                             </option>
 
                             <option value="30_DAYS">
-                                Expiring within 30 days
+                                {t("inventory.expiringWithin30", "Expiring within 30 days")}
                             </option>
 
                             <option value="EXPIRED">
-                                Already Expired
+                                {t("inventory.alreadyExpired", "Already Expired")}
                             </option>
 
                         </select>
@@ -324,7 +323,7 @@ function Inventory() {
                             onClick={clearFilters}
                             className="w-full border rounded-lg px-3 py-2 hover:bg-gray-50"
                         >
-                            Clear Filters
+                            {t("inventory.clearFilters", "Clear Filters")}
                         </button>
 
                     </div>
@@ -340,15 +339,15 @@ function Inventory() {
 
                 <div className="text-sm text-gray-500">
 
-                    Showing{" "}
+                    {t("inventory.showing", "Showing ")}
                     <span className="font-semibold text-gray-800">
                         {filteredBatches.length}
                     </span>{" "}
-                    of{" "}
+                    {t("inventory.of", "of ")}
                     <span className="font-semibold text-gray-800">
                         {batches.length}
                     </span>{" "}
-                    inventory batches
+                    {t("inventory.inventoryBatches", "inventory batches")}
 
                 </div>
 
@@ -366,27 +365,27 @@ function Inventory() {
                         <tr>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Product Name
+                                {t("inventory.productName", "Product Name")}
                             </th>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Batch
+                                {t("inventory.batch", "Batch")}
                             </th>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Quantity (Rem/Init)
+                                {t("inventory.quantity", "Quantity (Rem/Init)")}
                             </th>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Expiry Date
+                                {t("inventory.expiryDate", "Expiry Date")}
                             </th>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Status
+                                {t("inventory.status", "Status")}
                             </th>
 
                             <th className="text-left p-4 font-medium text-gray-600">
-                                Action
+                                {t("inventory.action", "Action")}
                             </th>
 
                         </tr>
@@ -404,7 +403,7 @@ function Inventory() {
                                     colSpan={6}
                                     className="p-6 text-center text-gray-500"
                                 >
-                                    Loading inventory...
+                                    {t("inventory.loading", "Loading inventory...")}
                                 </td>
 
                             </tr>
@@ -418,7 +417,7 @@ function Inventory() {
                                     className="p-6 text-center text-gray-500"
                                 >
 
-                                    No inventory batches match your filters.
+                                    {t("inventory.noBatches", "No inventory batches match your filters.")}
 
                                 </td>
 
@@ -481,13 +480,13 @@ function Inventory() {
 
                                             {daysRemaining < 0
 
-                                                ? `Expired ${Math.abs(daysRemaining)} days ago`
+                                                ? t("inventory.expiredDaysAgo", { days: Math.abs(daysRemaining) })
 
                                                 : daysRemaining === 0
 
-                                                    ? "Expires today"
+                                                    ? t("inventory.expiresToday")
 
-                                                    : `${daysRemaining} days remaining`
+                                                    : t("inventory.daysRemaining", { days: daysRemaining })
 
                                             }
 
@@ -501,7 +500,7 @@ function Inventory() {
                                             {Number(batch.remaining_quantity) <= 0 && (
 
                                                 <span className="px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700">
-                                                    Out of Stock
+                                                    {t("inventory.outOfStock", "Out of Stock")}
                                                 </span>
 
                                             )}
@@ -510,7 +509,7 @@ function Inventory() {
                                                 expiryStatus === "EXPIRED" && (
 
                                                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-700">
-                                                        Expired
+                                                        {t("inventory.expired", "Expired")}
                                                     </span>
 
                                                 )}
@@ -519,7 +518,7 @@ function Inventory() {
                                                 expiryStatus === "EXPIRING_SOON" && (
 
                                                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-yellow-100 text-yellow-700">
-                                                        Expiring Soon
+                                                        {t("inventory.expiringSoon", "Expiring Soon")}
                                                     </span>
 
                                                 )}
@@ -528,7 +527,7 @@ function Inventory() {
                                                 expiryStatus === "FRESH" && (
 
                                                     <span className="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-700">
-                                                        Fresh
+                                                        {t("inventory.fresh", "Fresh")}
                                                     </span>
 
                                                 )}
@@ -548,7 +547,7 @@ function Inventory() {
                                                 }
                                                 className="px-3 py-1 border rounded-lg hover:bg-gray-100 text-sm"
                                             >
-                                                View
+                                                {t("inventory.view", "View")}
                                             </button>
 
                                         </td>

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 function Login() {
+    const { t } = useTranslation();
 
     const navigate = useNavigate();
 
@@ -50,7 +52,7 @@ function Login() {
             );
 
             setError(
-                "Invalid email or password"
+                t("auth.invalidCredentials", "Invalid email or password")
             );
 
         } finally {
@@ -72,14 +74,14 @@ function Login() {
 
                 <h1 className="text-3xl font-bold text-center">
 
-                    ShelfLife
+                    {t("auth.appName", "ShelfLife")}
 
                 </h1>
 
 
                 <p className="text-center text-gray-600 mt-2">
 
-                    Login to your account
+                    {t("auth.loginTitle", "Login to your account")}
 
                 </p>
 
@@ -110,7 +112,7 @@ function Login() {
 
                         <label className="block mb-2 font-medium">
 
-                            Email
+                            {t("auth.emailLabel", "Email")}
 
                         </label>
 
@@ -122,7 +124,7 @@ function Login() {
                                     e.target.value
                                 )
                             }
-                            placeholder="Enter your email"
+                            placeholder={t("auth.emailPlaceholder", "Enter your email")}
                             className="w-full border rounded px-3 py-2"
                             required
                         />
@@ -136,7 +138,7 @@ function Login() {
 
                         <label className="block mb-2 font-medium">
 
-                            Password
+                            {t("auth.passwordLabel", "Password")}
 
                         </label>
 
@@ -148,7 +150,7 @@ function Login() {
                                     e.target.value
                                 )
                             }
-                            placeholder="Enter your password"
+                            placeholder={t("auth.passwordPlaceholder", "Enter your password")}
                             className="w-full border rounded px-3 py-2"
                             required
                         />
@@ -165,8 +167,8 @@ function Login() {
                     >
 
                         {loading
-                            ? "Logging in..."
-                            : "Login"
+                            ? t("auth.loggingIn", "Logging in...")
+                            : t("auth.loginBtn", "Login")
                         }
 
                     </button>
@@ -178,14 +180,14 @@ function Login() {
 
                 <p className="text-center mt-6">
 
-                    Don't have an account?{" "}
+                    {t("auth.noAccountText", "Don't have an account? ")}
 
                     <Link
                         to="/register"
                         className="text-blue-600 hover:underline"
                     >
 
-                        Register
+                        {t("auth.registerLink", "Register")}
 
                     </Link>
 

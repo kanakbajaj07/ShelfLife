@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import apiClient from "../api/apiClient";
 import { useAuth } from "../context/AuthContext";
+import { useTranslation } from "react-i18next";
 
 interface Store {
     id: string;
@@ -15,6 +16,7 @@ interface Store {
 }
 
 function StoreSetup() {
+    const { t } = useTranslation();
     const { dbUser } = useAuth();
     const navigate = useNavigate();
 
@@ -119,7 +121,7 @@ function StoreSetup() {
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                <p>Loading store details...</p>
+                <p>{t("storeSetup.loadingStoreDetails", "Loading store details...")}</p>
             </div>
         );
     }
@@ -129,10 +131,10 @@ function StoreSetup() {
             <div className="max-w-2xl w-full">
                 <div className="mb-6 text-center">
                     <h1 className="text-3xl font-bold">
-                        Welcome to ShelfLife!
+                        {t("storeSetup.welcome", "Welcome to ShelfLife!")}
                     </h1>
                     <p className="text-gray-500 mt-2 text-lg">
-                        Please complete your store details to get started.
+                        {t("storeSetup.completeDetails", "Please complete your store details to get started.")}
                     </p>
                 </div>
 
@@ -143,14 +145,14 @@ function StoreSetup() {
                     <div className="space-y-5">
                         <div>
                             <label className="block text-sm font-medium mb-2">
-                                Store Name
+                                {t("storeSetup.storeNameLabel", "Store Name")}
                             </label>
                             <input
                                 type="text"
                                 name="name"
                                 value={formData.name}
                                 onChange={handleChange}
-                                placeholder="Enter store name"
+                                placeholder={t("storeSetup.placeholderStoreName", "Enter store name")}
                                 className="w-full border rounded-lg px-3 py-2"
                                 required
                             />
@@ -158,14 +160,14 @@ function StoreSetup() {
 
                         <div>
                             <label className="block text-sm font-medium mb-2">
-                                Store Type
+                                {t("storeSetup.storeTypeLabel", "Store Type")}
                             </label>
                             <input
                                 type="text"
                                 name="store_type"
                                 value={formData.store_type}
                                 onChange={handleChange}
-                                placeholder="e.g. Grocery, Pharmacy"
+                                placeholder={t("storeSetup.placeholderStoreType", "e.g. Grocery, Pharmacy")}
                                 className="w-full border rounded-lg px-3 py-2"
                                 required
                             />
@@ -173,14 +175,14 @@ function StoreSetup() {
 
                         <div>
                             <label className="block text-sm font-medium mb-2">
-                                Address
+                                {t("storeSetup.addressLabel", "Address")}
                             </label>
                             <input
                                 type="text"
                                 name="address"
                                 value={formData.address}
                                 onChange={handleChange}
-                                placeholder="Enter store address"
+                                placeholder={t("storeSetup.placeholderAddress", "Enter store address")}
                                 className="w-full border rounded-lg px-3 py-2"
                                 required
                             />
@@ -189,7 +191,7 @@ function StoreSetup() {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
                                 <label className="block text-sm font-medium mb-2">
-                                    City
+                                    {t("storeSetup.cityLabel", "City")}
                                 </label>
                                 <input
                                     type="text"
@@ -204,7 +206,7 @@ function StoreSetup() {
 
                             <div>
                                 <label className="block text-sm font-medium mb-2">
-                                    Country
+                                    {t("storeSetup.countryLabel", "Country")}
                                 </label>
                                 <input
                                     type="text"
@@ -219,7 +221,7 @@ function StoreSetup() {
 
                             <div>
                                 <label className="block text-sm font-medium mb-2">
-                                    Timezone
+                                    {t("storeSetup.timezoneLabel", "Timezone")}
                                 </label>
                                 <input
                                     type="text"
@@ -233,7 +235,7 @@ function StoreSetup() {
 
                             <div>
                                 <label className="block text-sm font-medium mb-2">
-                                    Currency
+                                    {t("storeSetup.currencyLabel", "Currency")}
                                 </label>
                                 <input
                                     type="text"
@@ -258,7 +260,7 @@ function StoreSetup() {
                         disabled={saving}
                         className="mt-8 w-full py-3 bg-black text-white rounded-lg font-medium hover:bg-gray-800 disabled:opacity-50 transition-colors"
                     >
-                        {saving ? "Saving..." : "Complete Setup"}
+                        {saving ? t("storeSetup.saving", "Saving...") : t("storeSetup.completeSetup", "Complete Setup")}
                     </button>
                 </form>
             </div>

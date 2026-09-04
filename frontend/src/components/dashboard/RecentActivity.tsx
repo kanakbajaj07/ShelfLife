@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { getRecentActivity } from "../../api/dashboardApi";
+import { useTranslation } from "react-i18next";
 
 export default function RecentActivity() {
+    const { t } = useTranslation();
+
     const { dbUser } = useAuth();
     const [activities, setActivities] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -42,7 +45,7 @@ export default function RecentActivity() {
             case "SALE":
                 return (
                     <span>
-                        New sale for{" "}
+                        {t("dashboard.newSaleFor")}{" "}
                         <span className="font-medium text-gray-900">
                             ₹{Number(activity.amount).toLocaleString("en-IN")}
                         </span>
@@ -51,7 +54,7 @@ export default function RecentActivity() {
             case "PURCHASE_ORDER":
                 return (
                     <span>
-                        New purchase order for{" "}
+                        {t("dashboard.newPurchaseOrderFor")}{" "}
                         <span className="font-medium text-gray-900">
                             ₹{Number(activity.amount).toLocaleString("en-IN")}
                         </span>
@@ -60,29 +63,29 @@ export default function RecentActivity() {
             case "STOCK_MOVEMENT":
                 return (
                     <span>
-                        Stock {activity.metadata?.toLowerCase()} of{" "}
+                        {t("dashboard.stock")} {activity.metadata?.toLowerCase()} {t("dashboard.of")}{" "}
                         <span className="font-medium text-gray-900">
                             {activity.amount}
                         </span>{" "}
-                        items
+                        {t("dashboard.items")}
                     </span>
                 );
             default:
-                return "Unknown activity";
+                return t("dashboard.unknownActivity");
         }
     };
 
     return (
         <div className="bg-white border rounded-xl p-5">
-            <h2 className="text-lg font-semibold mb-5">Recent Activity</h2>
+            <h2 className="text-lg font-semibold mb-5">{t("dashboard.recentActivity")}</h2>
             
             {loading ? (
                 <div className="py-8 text-center text-gray-500">
-                    Loading recent activity...
+                    {t("dashboard.loading")}
                 </div>
             ) : activities.length === 0 ? (
                 <div className="py-8 text-center text-gray-500">
-                    No recent activity found.
+                    {t("dashboard.noRecentActivity")}
                 </div>
             ) : (
                 <div className="space-y-4">

@@ -14,6 +14,7 @@ import {
     AuthProvider
 } from "./context/AuthProvider";
 
+import "./i18n";
 import "./index.css";
 
 

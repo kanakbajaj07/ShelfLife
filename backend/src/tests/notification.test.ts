@@ -1,14 +1,11 @@
-import { describe, it, expect, beforeAll, afterAll, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterAll } from '@jest/globals';
 import request from 'supertest';
-import express from 'express';
 
 // Mock the auth middleware before importing app
 jest.mock('../middlewares/auth.middleware', () => {
     return {
         authenticate: (req: any, res: any, next: any) => {
-            // We simulate an authenticated user with a specific store_id for testing
             req.user = { id: 'test-user-id', store_id: 'test-store-id', is_active: true };
-            // If there's a custom header we can use it to override user behavior for cross-user tests
             if (req.headers['x-test-user-id']) {
                 req.user.id = req.headers['x-test-user-id'];
             }
@@ -30,60 +27,61 @@ jest.mock('../middlewares/auth.middleware', () => {
     };
 });
 
-// Mock the notification repository to avoid hitting real DB during unit tests
 const mockNotifications: any[] = [];
 
-jest.mock('../repositories/notification.repository', () => {
-    return {
-        __esModule: true,
-        default: {
-            create: jest.fn<any>().mockImplementation((data: any) => {
-                const notif = { ...data, id: 'notif-1', is_read: false };
-                mockNotifications.push(notif);
-                return Promise.resolve(notif);
-            }),
-            findByUser: jest.fn<any>().mockImplementation((user_id: string, store_id: string) => {
-                return Promise.resolve(mockNotifications.filter(n => n.user_id === user_id && n.store_id === store_id));
-            }),
-            countUnread: jest.fn<any>().mockImplementation((user_id: string, store_id: string) => {
-                return Promise.resolve(mockNotifications.filter(n => n.user_id === user_id && n.store_id === store_id && !n.is_read).length);
-            }),
-            findById: jest.fn<any>().mockImplementation((id: string, user_id: string, store_id: string) => {
-                const n = mockNotifications.find(n => n.id === id);
-                if (n && n.user_id === user_id && n.store_id === store_id) {
-                    return Promise.resolve(n);
-                }
-                return Promise.resolve(null);
-            }),
-            markAsRead: jest.fn<any>().mockImplementation((id: string, user_id: string, store_id: string) => {
-                const n = mockNotifications.find(n => n.id === id && n.user_id === user_id && n.store_id === store_id);
-                if (n) {
-                    n.is_read = true;
-                    return Promise.resolve(n);
-                }
-                return Promise.resolve(null);
-            }),
-            markAllAsRead: jest.fn<any>().mockImplementation((user_id: string, store_id: string) => {
-                let count = 0;
-                mockNotifications.forEach(n => {
-                    if (n.user_id === user_id && n.store_id === store_id && !n.is_read) {
-                        n.is_read = true;
-                        count++;
-                    }
-                });
-                return Promise.resolve(count);
-            })
-        }
-    };
-});
-
+import notificationService from '../services/notification.service';
 import app from '../app';
+import AppError from '../utils/AppError';
+import pool from '../database/connection';
 
 describe('Notification API', () => {
 
+    afterAll(async () => {
+        await pool.end();
+    });
+
     beforeAll(() => {
-        // Clear mock array
         mockNotifications.length = 0;
+    });
+
+    beforeEach(() => {
+        jest.spyOn(notificationService, 'createNotification').mockImplementation((user: any, data: any) => {
+            const notif = { ...data, id: 'notif-1', is_read: false, user_id: user.id, store_id: user.store_id };
+            mockNotifications.push(notif);
+            return Promise.resolve(notif);
+        });
+        
+        jest.spyOn(notificationService, 'getUserNotifications').mockImplementation((user: any) => {
+            return Promise.resolve(mockNotifications.filter(n => n.user_id === user.id && n.store_id === user.store_id));
+        });
+        
+        jest.spyOn(notificationService, 'getUnreadCount').mockImplementation((user: any) => {
+            return Promise.resolve(mockNotifications.filter(n => n.user_id === user.id && n.store_id === user.store_id && !n.is_read).length);
+        });
+        
+        jest.spyOn(notificationService, 'getNotificationById').mockImplementation((user: any, id: string) => {
+            const n = mockNotifications.find(n => n.id === id && n.user_id === user.id && n.store_id === user.store_id);
+            if (!n) return Promise.reject(new AppError("Not found", 404));
+            return Promise.resolve(n);
+        });
+        
+        jest.spyOn(notificationService, 'markNotificationAsRead').mockImplementation((user: any, id: string) => {
+            const n = mockNotifications.find(n => n.id === id && n.user_id === user.id && n.store_id === user.store_id);
+            if (!n) return Promise.reject(new AppError("Not found", 404));
+            n.is_read = true;
+            return Promise.resolve(n);
+        });
+        
+        jest.spyOn(notificationService, 'markAllNotificationsAsRead').mockImplementation((user: any) => {
+            let count = 0;
+            mockNotifications.forEach(n => {
+                if (n.user_id === user.id && n.store_id === user.store_id && !n.is_read) {
+                    n.is_read = true;
+                    count++;
+                }
+            });
+            return Promise.resolve(count);
+        });
     });
 
     it('should reject unauthenticated requests', async () => {
@@ -91,6 +89,15 @@ describe('Notification API', () => {
             .get('/api/notifications')
             .set('x-unauthenticated', 'true');
         expect(res.statusCode).toBe(401);
+    });
+
+    it('should return empty array and 200 OK when user has no notifications', async () => {
+        // Initially, the mockNotifications array is empty
+        const res = await request(app).get('/api/notifications');
+        expect(res.statusCode).toBe(200);
+        expect(Array.isArray(res.body.data)).toBe(true);
+        expect(res.body.data.length).toBe(0);
+        expect(res.body.count).toBe(0);
     });
 
     it('should allow owner to create and retrieve their notifications', async () => {
@@ -102,6 +109,7 @@ describe('Notification API', () => {
                 message: 'Hello World',
                 type: 'SYSTEM'
             });
+        console.log("createRes.body:", createRes.body);
         expect(createRes.statusCode).toBe(201);
         expect(createRes.body.data.title).toBe('Test Notification');
 

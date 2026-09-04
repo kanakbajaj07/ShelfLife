@@ -6,6 +6,7 @@ import {
     Legend,
     ResponsiveContainer,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 
 interface InventoryChartProps {
     healthy: number;
@@ -18,29 +19,30 @@ function InventoryChart({
     lowStock,
     outOfStock,
 }: InventoryChartProps) {
+    const { t } = useTranslation();
 
     // Define data with specific colors mapped to their categories
     const data = [
-        { name: "Healthy Stock", value: healthy, color: "#22c55e" },
-        { name: "Low Stock", value: lowStock, color: "#eab308" },
-        { name: "Out of Stock", value: outOfStock, color: "#ef4444" },
+        { name: t("dashboard.healthy"), value: healthy, color: "#22c55e" },
+        { name: t("dashboard.lowStockChart"), value: lowStock, color: "#eab308" },
+        { name: t("dashboard.outOfStockChart"), value: outOfStock, color: "#ef4444" },
     ];
 
     const totalInventory = healthy + lowStock + outOfStock;
 
     // If total inventory is 0, we render a placeholder ring, otherwise render the real data (including 0s)
-    const pieData = totalInventory > 0 
-        ? data 
-        : [{ name: "No Inventory", value: 1, color: "#f3f4f6" }];
+    const pieData = totalInventory > 0
+        ? data
+        : [{ name: t("dashboard.noInventory"), value: 1, color: "#f3f4f6" }];
 
     return (
         <div className="bg-white border rounded-xl p-6 h-full flex flex-col">
             <h2 className="text-lg font-semibold mb-2">
-                Inventory Status
+                {t("dashboard.inventoryStatus")}
             </h2>
-            
+
             <p className="text-gray-500 text-sm mb-6">
-                Breakdown of products by stock levels
+                {t("dashboard.inventoryBreakdown")}
             </p>
 
             <div className="flex-grow min-h-[300px]">
@@ -58,23 +60,23 @@ function InventoryChart({
                             stroke="none"
                         >
                             {pieData.map((entry, index) => (
-                                <Cell 
-                                    key={`cell-${index}`} 
-                                    fill={entry.color} 
+                                <Cell
+                                    key={`cell-${index}`}
+                                    fill={entry.color}
                                     className="transition-all duration-300 hover:opacity-80 outline-none"
                                 />
                             ))}
                         </Pie>
 
-                        <Tooltip 
+                        <Tooltip
                             contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
                             itemStyle={{ fontWeight: 500 }}
-                            formatter={(value: any, name: any) => [value, name === "No Inventory" ? "Products" : name]}
+                            formatter={(value: any, name: any) => [value, name === t("dashboard.noInventory") ? t("dashboard.product") : name]}
                         />
-                        
-                        <Legend 
-                            verticalAlign="bottom" 
-                            height={36} 
+
+                        <Legend
+                            verticalAlign="bottom"
+                            height={36}
                             iconType="circle"
                         />
                     </PieChart>
